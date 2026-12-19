@@ -58,7 +58,7 @@ Speech uses the voices installed on the device, so a language works offline only
 If no voice is available for the language, the words still show in that language and the English voice speaks.
 
 It runs in any modern browser on phones, iPads and computers and can be installed as an app (PWA).
-Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 2 MB.
+Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 1.4 MB.
 
 ## Grown-up settings
 Press and hold the slider button (top right) for picture sets, voice language, voice, speed, letter style, number of choices, reminders, and "Show everything again from the start".
