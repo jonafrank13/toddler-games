@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiny Flyers</title>
+<meta name="claude:search" content="Tiny Flyers is a set of offline toddler games for travel: Picture cards, a talking flash-card game, and Shadow match, where a child finds which picture fits a shadow. Bright sky-blue home screen with big game tiles, a download-for-offline button and grown-up settings behind a press-and-hold button. Installable as an app on phones, iPads and computers; like first-words flash cards and a shadow-matching puzzle.">
+<meta name="description" content="Offline toddler games for travel: talking picture flash cards and shadow matching. No ads, no tracking, works on phones, iPads and computers.">
+<meta name="theme-color" content="#5ec8f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiny Flyers">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light dark;--ink:light-dark(#23203a,#f7f3ff);--card:light-dark(#fff,#272443);--soft:light-dark(#f2eef9,#36325a);--btn:light-dark(#23203a,#fff);--btnink:light-dark(#fff,#23203a);--shade:light-dark(rgba(35,32,58,.2),rgba(0,0,0,.45));--dot:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.06));--sky:light-dark(#5ec8f2,#0f2b4f);--sky2:light-dark(#b5ebff,#1d4677);--sil:light-dark(#ebe5f7,#d6cdee);--c:#ffd23f;--d:#4a3a08}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){:root{--ink:#23203a;--card:#fff;--soft:#f2eef9;--btn:#23203a;--btnink:#fff;--shade:rgba(35,32,58,.2);--dot:rgba(255,255,255,.3);--sky:#5ec8f2;--sky2:#b5ebff;--sil:#ebe5f7}#game{background-color:var(--c)!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:var(--sky);font:500 17px/1.4 Fredoka,"Baloo 2",ui-rounded,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+img{max-width:100%;-webkit-user-drag:none}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1;font-weight:400;display:grid;place-items:center}
+svg{display:block}
+.view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ib{width:48px;height:48px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 3px 0 var(--shade);position:relative}
+.ib svg{width:24px;height:24px}
+.ib:active,.rb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shade)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{background:linear-gradient(var(--sky),var(--sky2));overflow:auto;grid-template-rows:auto auto 1fr;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative}
+#home::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 120px 44px at 12% 30%,var(--dot) 98%,transparent),radial-gradient(ellipse 90px 34px at 18% 26%,var(--dot) 98%,transparent),radial-gradient(ellipse 160px 52px at 88% 14%,var(--dot) 98%,transparent),radial-gradient(ellipse 110px 40px at 80% 10%,var(--dot) 98%,transparent),radial-gradient(ellipse 140px 50px at 70% 88%,var(--dot) 98%,transparent)}
+.hh{display:flex;align-items:center;gap:12px;max-width:1100px;width:100%;margin:0 auto;position:relative}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{width:clamp(48px,9vw,76px);animation:fly 4s ease-in-out infinite}
+@keyframes fly{50%{transform:translate(6px,-6px) rotate(-4deg)}}
+h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
+.lede{max-width:1100px;width:100%;margin:6px auto 18px;font-size:clamp(17px,2.4vw,21px);position:relative}
+.hb{max-width:1100px;width:100%;margin:0 auto;display:grid;gap:18px;align-content:center;position:relative}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tile{background:var(--card);border-radius:32px;box-shadow:0 8px 0 var(--shade);padding:18px 18px 22px;display:grid;grid-template-rows:auto auto auto;justify-items:center;text-align:center;gap:4px;transition:transform .15s}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shade)}
+.tart{width:100%;height:clamp(150px,min(30vw,28vh),320px);position:relative;display:block;border-radius:22px;margin-bottom:10px}
+.tart.cards{background:#ffd23f}.tart.shad{background:#b69cff}
+.tart i{position:absolute;left:50%;top:50%;width:clamp(96px,min(17vw,16vh),150px);aspect-ratio:4/5;margin:calc(clamp(96px,min(17vw,16vh),150px)*-.625) 0 0 calc(clamp(96px,min(17vw,16vh),150px)*-.5);background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(35,32,58,.18);display:grid;place-items:center}
+.tart.cards i:nth-child(1){transform:rotate(-14deg) translateX(-34%)}.tart.cards i:nth-child(2){transform:rotate(12deg) translateX(34%)}
+.tart.cards i img{width:72%}
+.tart.shad i{aspect-ratio:1;margin-top:calc(clamp(96px,min(17vw,16vh),150px)*-.5);border-radius:50%}
+.tart.shad i:nth-child(1){transform:translateX(-62%);background:#ebe5f7}.tart.shad i:nth-child(2){transform:translateX(62%) rotate(6deg)}
+.tart.shad i img{width:70%}
+.sil img,.sil svg,.sil .emo{filter:brightness(0);opacity:.78}
+.tn{font-size:clamp(26px,3.6vw,34px);font-weight:700;line-height:1.1}
+.td{font-size:17px;opacity:.75}
+.ready{background:var(--card);border-radius:28px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;box-shadow:0 6px 0 var(--shade)}
+.ready b{display:block;font-size:22px;line-height:1.15}
+.ready .rs{display:block;font-size:16px;opacity:.8;margin-top:2px}
+.ready .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.bar{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2ec27e;border-radius:6px;transition:width .2s}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 24px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.pill.alt{background:var(--soft);color:var(--ink);box-shadow:none}
+.pill:disabled{opacity:.6;cursor:default}
+.pill svg{width:22px;height:22px}
+.ready.ok .bar i{background:#2ec27e}
+.tip{grid-column:1/-1;margin:0;font-size:15px;opacity:.8}
+.foot{font-size:15px;text-align:center;opacity:.85;margin:6px 0 0}
+@media (max-width:560px){.ready{grid-template-columns:1fr}.ready .acts{justify-content:stretch}.ready .pill{flex:1}}
+</style>
+<section class="view" id="home" aria-label="Tiny Flyers home">
+  <header class="hh">
+    <div class="brand"><img src="img/2708.svg" alt="" draggable="false"><h1>Tiny Flyers</h1></div>
+    <button class="ib gear" aria-label="Grown-up settings (press and hold)">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg>
+      <svg class="rg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg>
+    </button>
+  </header>
+  <p class="lede">Little games for little travellers. No Wi‑Fi needed once they’re saved.</p>
+  <div class="hb">
+    <div class="games">
+      <button class="tile" data-go="cards">
+        <span class="tart cards" aria-hidden="true"><i></i><i></i><i><img src="img/1f436.svg" alt="" draggable="false"></i></span>
+        <span class="tn">Picture cards</span><span class="td">Look, say it, tap to hear it</span>
+      </button>
+      <button class="tile" data-go="shadows">
+        <span class="tart shad" aria-hidden="true"><i class="sil"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f986.svg" alt="" draggable="false"></i></span>
+        <span class="tn">Shadow match</span><span class="td">Who is hiding in the shadow?</span>
+      </button>
+    </div>
+    <div class="ready" id="offBox" hidden>
+      <div><b id="offT">Get ready for the plane</b><span class="rs" id="offS">Save the games on this device so they work with no internet.</span></div>
+      <div class="acts">
+        <button class="pill alt" id="instB" hidden>Install app</button>
+        <button class="pill" id="offB"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Download for offline</span></button>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="offBar"></i></div>
+      <p class="tip" id="voiceTip"></p>
+      <p class="tip" id="iosTip" hidden>On iPhone or iPad: open this page in Safari, tap Share, then “Add to Home Screen”.</p>
+    </div>
+    <p class="foot">No ads, no sign-up, no tracking. Nothing leaves this device.</p>
+  </div>
+</section>
+
+<style>
+#game{background-color:light-dark(var(--c),var(--d));background-image:radial-gradient(circle at 8% 16%,var(--dot) 0 70px,transparent 71px),radial-gradient(circle at 94% 26%,var(--dot) 0 120px,transparent 121px),radial-gradient(circle at 14% 94%,var(--dot) 0 150px,transparent 151px),radial-gradient(circle at 90% 96%,var(--dot) 0 60px,transparent 61px);transition:background-color .45s;overflow:hidden}
+.gh{display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));grid-column:1/-1}
+.gh h2{margin:0 auto 0 4px;font-size:clamp(20px,3.6vw,32px);line-height:1.05;font-weight:700}
+.stars{display:flex;align-items:center;gap:6px;height:48px;padding:0 14px 0 10px;border-radius:24px;background:var(--card);font-weight:700;font-size:21px;box-shadow:0 3px 0 var(--shade)}
+.stars svg{width:28px;height:28px}
+.stars.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.gear .rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gear .rg circle{fill:none;stroke:var(--ink);stroke-width:4;stroke-dasharray:139;stroke-dashoffset:139}
+.gear.hold .rg circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s linear}
+@media (max-width:440px){.gh h2{font-size:18px;max-width:5.6em}.ib,.stars{height:44px}.ib{width:44px}.gh{gap:6px}.stars{padding:0 10px 0 8px}}
+</style>
+<section class="view" id="game" hidden>
+  <header class="gh">
+    <button class="ib" id="homeB" aria-label="Back to all games">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg>
+    </button>
+    <h2 id="gTitle">Picture cards</h2>
+    <div class="stars" id="starsBox" aria-label="Stars collected">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.4.9-4.7 4.5 1.1 6.4L12 17.3l-5.7 3 1.1-6.4-4.7-4.5 6.4-.9z" fill="#ffb400" stroke="#d98a00" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span id="starN">0</span>
+    </div>
+    <button class="ib" id="muteB" aria-label="Turn sound off">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path id="wav" d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8.2 8.2 0 0 1 0 11.2"/><path id="mx" d="M16.5 9.5l5 5m0-5l-5 5" hidden/></svg>
+    </button>
+    <button class="ib" id="fsB" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <button class="ib gear" aria-label="Grown-up settings (press and hold)">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg>
+      <svg class="rg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg>
+    </button>
+  </header>
+
+<style>
+.gm{display:grid;place-items:center;padding:8px 16px;container-type:size;position:relative}
+.card{position:relative;width:min(88vw,54vh,520px);width:min(92cqw,75cqh,540px);aspect-ratio:4/5;background:var(--card);border-radius:clamp(26px,4vw,44px);box-shadow:0 10px 0 var(--shade),0 30px 60px -24px rgba(0,0,0,.35);display:block;padding:0;container-type:inline-size;touch-action:none;text-align:center;overflow:hidden;color:var(--ink)}
+.card.out-l{animation:outL .17s ease-in forwards}.card.out-r{animation:outR .17s ease-in forwards}
+.card.in-r{animation:inR .32s cubic-bezier(.2,1.3,.4,1)}.card.in-l{animation:inL .32s cubic-bezier(.2,1.3,.4,1)}
+@keyframes outL{to{transform:translateX(-40%) rotate(-8deg);opacity:0}}@keyframes outR{to{transform:translateX(40%) rotate(8deg);opacity:0}}
+@keyframes inR{from{transform:translateX(40%) rotate(8deg);opacity:0}}@keyframes inL{from{transform:translateX(-40%) rotate(-8deg);opacity:0}}
+.no{animation:no .4s}@keyframes no{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.in{display:grid;grid-template-rows:minmax(0,1fr) 36cqw;height:100%}
+.pic{position:relative;display:grid;place-items:end center;padding:8cqw 0 9cqw}
+.pic::after{content:"";position:absolute;left:50%;bottom:6cqw;width:44cqw;height:5cqw;margin-left:-22cqw;border-radius:50%;background:var(--shade);animation:shd 2.8s ease-in-out infinite}
+.fig{display:block;position:relative;z-index:1;animation:bob 2.8s ease-in-out infinite}
+.fig img,.fig svg{width:min(44vw,34vh);width:56cqw;height:auto}
+.fig .emo{font-size:46cqw}
+.pic.pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bob{50%{transform:translateY(-3cqw)}}@keyframes shd{50%{transform:scaleX(.82);opacity:.7}}
+@keyframes pop{30%{transform:scale(1.16) rotate(-5deg)}60%{transform:scale(.95) rotate(3deg)}}
+.lab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;padding:0 5cqw 5cqw}
+.ask{display:inline-flex;align-items:center;gap:2.6cqw;background:var(--soft);border-radius:999px;padding:2.6cqw 6cqw 2.6cqw 2.6cqw;font-size:26px;font-size:clamp(20px,7.4cqw,40px);font-weight:600;animation:nudge 2.4s ease-in-out infinite}
+.ask i{font-style:normal;display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--btn);color:var(--btnink);font-weight:700}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:rotate(-3deg) scale(1.04)}90%{transform:rotate(3deg) scale(1.04)}}
+.word{display:flex;justify-content:center;gap:.28em;font-weight:700;line-height:1;font-size:44px;font-size:min(15cqw,calc(88cqw / (var(--n) * var(--k))))}
+.wd{white-space:nowrap}
+.word b{display:inline-block;font-weight:700;animation:pl .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 55ms)}
+.word b:nth-child(5n+1){color:light-dark(#d62828,#ff8a80)}.word b:nth-child(5n+2){color:light-dark(#e36414,#ffb26b)}.word b:nth-child(5n+3){color:light-dark(#1769d1,#82b8ff)}.word b:nth-child(5n+4){color:light-dark(#2b8a3e,#7be495)}.word b:nth-child(5n+5){color:light-dark(#8e24aa,#d59cff)}
+@keyframes pl{from{transform:translateY(40%) scale(.3);opacity:0}}
+.say{display:block;font-size:20px;font-size:clamp(17px,5.6cqw,28px);font-weight:600;opacity:.72;animation:pl .4s .35s both}
+</style>
+  <main class="gm" id="cardsM">
+    <button class="card" id="card" aria-label="What is this? Tap to find out">
+      <span class="in">
+        <span class="pic" id="pic"></span>
+        <span class="lab" id="lab" aria-live="polite"></span>
+      </span>
+    </button>
+  </main>
+
+<style>
+#shadowM{display:grid;grid-template-rows:minmax(0,44fr) minmax(0,56fr);gap:14px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));container-type:size}
+.sA,.cA{container-type:size;display:grid;place-items:center;min-height:0}
+.sp{width:min(100cqw,100cqh);aspect-ratio:1;border-radius:22%;background:var(--sil);display:grid;place-items:center;position:relative;box-shadow:inset 0 0 0 6px rgba(255,255,255,.5),0 8px 0 var(--shade)}
+.sp .art{width:70%;display:grid;place-items:center}
+.sp .art img,.sp .art svg{width:100%;height:auto}
+.sp .art .emo{font-size:min(50cqw,50cqh)}
+.sp.got .art{animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--g,14px);width:calc(var(--cols,2) * var(--ts,120px) + (var(--cols,2) - 1) * var(--g,14px))}
+.ch{width:var(--ts,120px);height:var(--ts,120px);border-radius:24%;background:var(--card);box-shadow:0 7px 0 var(--shade);display:grid;place-items:center;transition:transform .45s cubic-bezier(.3,1.2,.4,1),opacity .3s;touch-action:manipulation}
+.ch .art{width:74%;display:grid;place-items:center;pointer-events:none}
+.ch .art img,.ch .art svg{width:100%;height:auto}
+.ch .art .emo{font-size:calc(var(--ts,120px) * .55)}
+.ch.dim{opacity:.3;transform:scale(.9)}
+.ch.gone{visibility:hidden}
+.ch.enter{animation:popin .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 90ms)}
+@keyframes popin{from{transform:scale(.2);opacity:0}}
+</style>
+  <main id="shadowM" hidden>
+    <div class="sA"><div class="sp" id="sp" aria-live="polite"></div></div>
+    <div class="cA" id="cA"><div class="choices" id="choices"></div></div>
+  </main>
+
+<style>
+.gf{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,40px);padding:6px 16px max(18px,env(safe-area-inset-bottom))}
+.rb{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 var(--shade)}
+.rb svg{width:30px;height:30px}
+.rb.go{width:88px;height:88px;background:var(--btn);color:var(--btnink);box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.rb.go svg{width:44px;height:44px}
+@media (orientation:landscape) and (max-height:540px){
+  #game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .gf{flex-direction:column;padding:4px max(16px,env(safe-area-inset-right)) 12px 4px;gap:14px}
+  .rb{width:56px;height:56px}.rb.go{width:72px;height:72px}
+  .gh{padding-top:max(8px,env(safe-area-inset-top))}
+  #shadowM{grid-template-rows:none;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+}
+@media (min-aspect-ratio:5/4) and (min-height:541px){#shadowM{grid-template-rows:none;grid-template-columns:minmax(0,45fr) minmax(0,55fr);padding-inline:max(32px,4vw)}}
+</style>
+  <footer class="gf">
+    <button class="rb" id="backB" aria-label="Previous picture">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="rb" id="hearB" aria-label="Hear it again">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8.2 8.2 0 0 1 0 11.2"/></svg>
+    </button>
+    <button class="rb go" id="nextB" aria-label="Next">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+</section>
+<div id="fx" aria-hidden="true"></div>
+
+<style>
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.p{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;animation:burst .95s cubic-bezier(.12,.8,.3,1) forwards}
+.p.s{width:26px;height:26px;margin:-13px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.5);opacity:0}}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto;background:rgba(20,16,40,.55)}
+.sheet{width:min(600px,100%);background:var(--card);border-radius:28px;padding:20px clamp(18px,4vw,28px) 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:100%;overflow:auto;-webkit-user-select:text;user-select:text}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet h2{margin:0;font-size:32px;line-height:1.05;font-weight:700}
+.sheet h3{margin:22px 0 10px;font-size:19px;font-weight:600}
+.sheet .ib{background:var(--soft);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg label{position:relative}
+.chip input,.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
+.cb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--soft);font-weight:600}
+.cb .ci{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--card)}
+.cb .ci img{width:26px}
+.cb small{opacity:.65;font-size:14px}
+.chip input:checked+.cb{background:var(--btn);color:var(--btnink)}
+.chip input:focus-visible+.cb,.seg input:focus-visible+span{outline:4px solid var(--ink);outline-offset:2px}
+.tg{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.tg input{width:26px;height:26px;margin:0;accent-color:#23203a;flex:none}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:52px}
+.row>label,.row>span{min-width:5em}
+select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid var(--soft);background:var(--soft);padding:0 12px;max-width:100%}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);flex-wrap:wrap}
+.seg span{display:grid;place-items:center;min-height:44px;min-width:58px;padding:0 14px;border-radius:999px;font-weight:600;font-size:18px}
+.seg input:checked+span{background:var(--btn);color:var(--btnink)}
+.note{font-size:15px;opacity:.8;margin:8px 0 0}
+.sheet .pill{width:100%;margin-top:24px;font-size:22px}
+.small{font-size:14px;opacity:.75;margin:18px 0 0}
+.small a{color:inherit}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--btn);color:var(--btnink);padding:12px 22px;border-radius:999px;font-weight:600;font-size:18px;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+</style>
+<div class="ov" id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="sheet">
+    <div class="sh">
+      <h2 id="setH">For grown-ups</h2>
+      <button class="ib" id="closeB" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h3>Picture sets</h3>
+    <div class="chips" id="sets"></div>
+    <p class="note">Shadow match skips Colours, since every colour has the same shadow.</p>
+    <h3>Talking</h3>
+    <label class="tg"><input type="checkbox" id="askT"><span>Ask a question on each new picture</span></label>
+    <label class="tg"><input type="checkbox" id="sfxT"><span>Chimes and pops</span></label>
+    <div class="row" id="voiceRow"><label for="voiceS">Voice</label><select id="voiceS"><option value="">Automatic (works offline)</option></select></div>
+    <div class="row" id="rateRow"><span>Speed</span>
+      <div class="seg" role="radiogroup" aria-label="Speed">
+        <label><input type="radio" name="rate" id="rateSlow" value="0.65"><span>Slow</span></label>
+        <label><input type="radio" name="rate" id="rateMid" value="0.85"><span>Normal</span></label>
+      </div>
+      <button class="pill alt" id="testB" style="margin:0;width:auto;font-size:17px;min-height:44px">Test voice</button>
+    </div>
+    <p class="note" id="voiceNote"></p>
+    <h3>Picture cards: letters</h3>
+    <div class="seg" role="radiogroup" aria-label="Letter style">
+      <label><input type="radio" name="cs" id="csTitle" value="title"><span>Dog</span></label>
+      <label><input type="radio" name="cs" id="csUpper" value="upper"><span>DOG</span></label>
+      <label><input type="radio" name="cs" id="csLower" value="lower"><span>dog</span></label>
+    </div>
+    <h3>Shadow match: pictures to choose from</h3>
+    <div class="seg" role="radiogroup" aria-label="Number of choices">
+      <label><input type="radio" name="nc" id="ncAuto" value="auto"><span>Grows</span></label>
+      <label><input type="radio" name="nc" id="nc2" value="2"><span>2</span></label>
+      <label><input type="radio" name="nc" id="nc3" value="3"><span>3</span></label>
+      <label><input type="radio" name="nc" id="nc4" value="4"><span>4</span></label>
+    </div>
+    <p class="note">“Grows” starts with 2 and adds more after a few right answers in a row.</p>
+    <button class="pill" id="doneB">Done</button>
+    <p class="small">Stars and settings are kept only on this device. Pictures: <a href="https://github.com/googlefonts/noto-emoji">Noto Emoji</a> by Google, Apache License 2.0. Font: Fredoka, SIL Open Font License.</p>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script src="data.js"></script>
+<script src="assets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
