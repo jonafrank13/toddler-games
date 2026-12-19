@@ -2,7 +2,7 @@
    Each picture item is [emoji, name, fun line]. The emoji picks the picture file in img/
    (Noto Emoji artwork, Apache 2.0) and is also the fallback if that file is missing. */
 window.TF_DATA = {
-  extras: ['✈️', '☁️', '⭐', '🏠'],
+  extras: ['✈️', '☁️', '⭐', '🏠', '🏎️', '🏁', '🚙', '🚕', '🖌️', '✏️', '🌳'],
   sets: [
     {id: 'animals', name: 'Animals', icon: '🐶', items: [
       ['🐶','Dog','Woof woof!'], ['🐱','Cat','Meow!'], ['🐮','Cow','Moo!'], ['🦆','Duck','Quack quack!'],

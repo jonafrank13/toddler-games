@@ -2,7 +2,7 @@
 {
 const D = window.TF_DATA;
 const SHELL = self.TF_SHELL || [], ASSETS = self.TF_ASSETS || [], ABYTES = self.TF_ASSET_BYTES || 0;
-const CACHE = 'tf-v3';                      // keep in step with sw.js
+const CACHE = 'tf-v4';                      // keep in step with sw.js
 const KEY = 'tinyflyers.v1';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -142,6 +142,33 @@ function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1900);
 }
+/* cheers: a random praise word, said aloud and shown big, with confetti for the big wins */
+const PRAISE = ['Good job!', 'Great work!', 'Awesome!', 'Well done!', 'Super!', 'Brilliant!', 'Fantastic!', 'Amazing!', 'Wow!', 'You did it!', 'Excellent!', 'Hooray!'];
+let lastPraise = '', cheerT;
+function praise() { let p; do p = PRAISE[Math.floor(Math.random() * PRAISE.length)]; while (p === lastPraise); return (lastPraise = p); }
+function banner(text, ms = 1500) {
+  const c = $('cheer'); c.textContent = text; c.hidden = false; replay(c, 'show');
+  clearTimeout(cheerT); cheerT = setTimeout(() => { c.hidden = true; }, ms);
+}
+function confetti() {
+  if (RM.matches) return;
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('i');
+    c.className = 'cf' + (i % 4 === 0 ? ' s' : i % 3 === 0 ? ' o' : '');
+    c.style.cssText = `left:${Math.random() * 100}%;background:${CONF[i % CONF.length]};--t:${(2 + Math.random() * 1.4).toFixed(2)}s;--dl:${(Math.random() * .5).toFixed(2)}s;--dx:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 900 - 450)}deg`;
+    c.addEventListener('animationend', () => c.remove());
+    fx.appendChild(c);
+  }
+}
+// speak: words to say with the praise; after: say them before the praise; big: confetti rain
+function cheer(el, o = {}) {
+  const p = o.text || praise();
+  banner(p);
+  if (o.big) { confetti(); tone([523, 659, 784, 1047], .3, .1); }
+  if (o.speak !== false) say(o.after ? [...(o.speak || []), p] : [p, ...(o.speak || [])]);
+  return p;
+}
+
 // Pictures from the sets the grown-up picked, or from everything if that leaves too few.
 function pool(min, ok = () => true) {
   let p = ITEMS.filter(i => S.sets.includes(i.set) && ok(i));
@@ -218,8 +245,9 @@ function labC() {
 const sayC = it => say([it.name + '!', it.say]);
 function reveal() {
   const it = curC(); if (!it || busy) return;
-  if (!C.rev) { C.rev = true; labC(); addStar(card); }
-  replay(pic, 'pop'); sayC(it);
+  replay(pic, 'pop');
+  if (!C.rev) { C.rev = true; labC(); addStar(card); cheer(card, {speak: [it.name + '!', it.say], after: true}); return; }
+  sayC(it);
 }
 function goC(dir) {
   if (busy) return;
@@ -273,32 +301,48 @@ shG.addEventListener('click', e => {
     sp.innerHTML = `<span class="art">${art(it)}</span>`;
     sp.classList.add('got'); sp.setAttribute('aria-label', it.name);
     addStar(sp);
-    say(['Yes! ' + it.name + '!', it.say]);
+    cheer(sp, {speak: [it.name + '!', it.say]});
   }, RM.matches ? 0 : 430);
   afterWin(newShadow, 2000);
 });
 
 /* ---------- game: find it (listening) ---------- */
-const F = {li: 0, streak: 0, miss: 0, target: '', done: false}, fG = $('findG');
+// Each round asks for one kind of answer: a colour, a shape, or a thing from one set (an animal, a food...).
+const KIND = {colours: 'colour', shapes: 'shape', animals: 'animal', food: 'food', vehicles: 'vehicle', things: 'thing', outside: 'thing', body: 'body part'};
+const groupOf = it => it.kind === 'colour' ? 'colours' : it.kind === 'shape' ? 'shapes' : 'things';
+const setName = id => (D.sets.find(x => x.id === id) || {}).name || '';
+const askFor = t => { const k = KIND[t.set] || 'thing'; return {k, words: [`Find the ${k}.`, t.name + '!']}; };
+const F = {li: 0, streak: 0, miss: 0, target: '', done: false, order: []}, fG = $('findG');
+function findPrompt(t, msg) {
+  const q = askFor(t);
+  $('findP').innerHTML = `<span class="pk">${esc(setName(t.set))}</span><span>${msg ? esc(msg) + ' ' : `Find the ${esc(q.k)}: `}<b>${esc(lc(t.name))}</b></span>`;
+}
 function newFind(speak) {
   paint();
-  const p = pool(6), t = drawFrom('find', p), n = Math.min(S.nc === 'auto' ? LV2[F.li] : +S.nc, p.length);
+  const all = pool(6);
+  const groups = ['colours', 'shapes', 'things'].filter(g => all.some(i => groupOf(i) === g));
+  F.order = F.order.filter(g => groups.includes(g));
+  if (!F.order.length) F.order = shuffle(groups.slice());
+  const g = F.order.shift();
+  const inGroup = all.filter(i => groupOf(i) === g), t = drawFrom('find:' + g, inGroup);
+  const same = shuffle(inGroup.filter(i => i.set === t.set && i.id !== t.id));
+  const n = Math.min(S.nc === 'auto' ? LV2[F.li] : +S.nc, same.length + 1);
   F.target = t.id; F.miss = 0; F.done = false;
-  $('findP').textContent = whereIs(t);
-  fG.innerHTML = shuffle([t, ...distractors(t, p, n - 1, F.li > 1)]).map((it, i) => tileHTML(it, i)).join('');
+  findPrompt(t);
+  fG.innerHTML = shuffle([t, ...same.slice(0, n - 1)]).map((it, i) => tileHTML(it, i)).join('');
   fit($('findA'), fG, n);
-  if (speak) say([whereIs(t)]);           // the question is the game, so it is always asked
+  if (speak) say(askFor(t).words);          // the question is the game, so it is always asked
 }
 fG.addEventListener('click', e => {
   const b = e.target.closest('.ch'); if (!b || F.done || b.classList.contains('dim')) return;
   const it = BY[b.dataset.id], t = BY[F.target];
   b.classList.remove('enter');
-  if (it.id !== t.id) { wrong(b); onMiss(F); say([thatIs(it), whereIs(t)]); return; }
+  if (it.id !== t.id) { wrong(b); onMiss(F); say([thatIs(it), ...askFor(t).words]); return; }
   F.done = true; onWin(F, LV2);
   b.classList.add('hit'); replay(b, 'yay');
   for (const o of fG.children) if (o !== b) o.classList.add('dim');
-  $('findP').textContent = 'Yes! ' + it.name + '!';
-  addStar(b); say(['Yes! ' + it.name + '!', it.say]);
+  findPrompt(t, 'Yes!');
+  addStar(b); cheer(b, {speak: [t.name + '!', t.say]});
   afterWin(newFind);
 });
 
@@ -323,7 +367,7 @@ oG.addEventListener('click', e => {
   O.done = true; onWin(O, LV3);
   b.classList.add('hit'); replay(b, 'yay');
   $('oddP').textContent = 'You found it!';
-  addStar(b); say(['You found it!', it.name + '!']);
+  addStar(b); cheer(b, {speak: ['You found the ' + lc(it.name) + '!']});
   afterWin(newOdd);
 });
 
@@ -355,9 +399,8 @@ mG.addEventListener('click', e => {
       x.classList.add('got'); y.classList.add('got'); M.got++; M.lock = false;
       addStar(y);
       if (M.got * 2 === M.cards.length) {
-        burst(mG, true);
         $('pairsP').textContent = 'You found them all!';
-        say(['You found them all!']);
+        cheer(mG, {big: true, speak: ['You found them all!']});
         if (S.mp === 'auto' && M.li < LVP.length - 1) M.li++;
         afterWin(newPairs, 2200);
       }
@@ -395,7 +438,7 @@ kG.addEventListener('click', e => {
   K.done = true;
   const w = NUM[K.n - 1];
   $('countT').textContent = `You counted ${lc(w)}!`;
-  addStar($('countN')); say([w + '!', `You counted ${lc(w)}!`]);
+  addStar($('countN')); cheer($('countN'), {speak: [w + '!'], after: true});
   afterWin(newCount, 2000);
 });
 
@@ -403,11 +446,16 @@ kG.addEventListener('click', e => {
 const GAMES = {
   cards: {t: 'Picture cards', m: 'cardsM',
     start: s => { if (!C.order.length || C.order.some(id => !BY[id])) buildC(); C.rev = false; drawC(); if (s && S.ask) say(['What is this?']); },
-    hear: () => { const it = curC(); if (it) C.rev ? sayC(it) : say(['What is this?']); }},
+    hear: () => { const it = curC(); if (it) C.rev ? sayC(it) : say(['What is this?']); },
+    key: e => {
+      if (e.key === 'ArrowRight') goC(1);
+      else if (e.key === 'ArrowLeft') goC(-1);
+      else if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); reveal(); }
+    }},
   shadows: {t: 'Shadow match', m: 'shadowM', start: newShadow, fit: () => fit($('cA'), shG, shG.children.length),
     hear: () => { const t = BY[H.target]; if (t) H.done ? say([t.name + '!', t.say]) : say(['Who is hiding?']); }},
   find: {t: 'Find it', m: 'findM', start: newFind, fit: () => fit($('findA'), fG, fG.children.length),
-    hear: () => { const t = BY[F.target]; if (t) say(F.done ? [t.name + '!', t.say] : [whereIs(t)]); }},
+    hear: () => { const t = BY[F.target]; if (t) say(F.done ? [t.name + '!', t.say] : askFor(t).words); }},
   odd: {t: 'Odd one out', m: 'oddM', start: newOdd, fit: () => fit($('oddA'), oG, oG.children.length),
     hear: () => say(O.done ? ['You found it!'] : ['Which one is different?'])},
   pairs: {t: 'Memory pairs', m: 'pairsM', start: newPairs, fit: () => fit($('pairsA'), mG, mG.children.length, 260),
@@ -417,6 +465,7 @@ const GAMES = {
 };
 function show(v, speak) {
   if (!GAMES[v]) v = 'home';
+  const prev = GAMES[view]; if (prev && prev.stop) prev.stop();
   view = v; round++;
   if (synth) synth.cancel();
   $('home').hidden = v !== 'home';
@@ -448,17 +497,16 @@ $('homeB').addEventListener('click', () => {
 });
 $('nextB').addEventListener('click', () => {
   if (view === 'cards') { goC(1); return; }
+  const g = GAMES[view]; if (!g) return;
+  if (g.stop) g.stop();
   round++; bgI++; tone([520], .14, .06);
-  GAMES[view].start(true);
+  g.start(true);
 });
 $('backB').addEventListener('click', () => goC(-1));
 $('hearB').addEventListener('click', () => { const g = GAMES[view]; if (g) g.hear(); });
 document.addEventListener('keydown', e => {
   if (!$('set').hidden) { if (e.key === 'Escape') closeSet(); return; }
-  if (view !== 'cards') return;
-  if (e.key === 'ArrowRight') goC(1);
-  else if (e.key === 'ArrowLeft') goC(-1);
-  else if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); reveal(); }
+  const g = GAMES[view]; if (g && g.key) g.key(e);
 });
 
 /* ---------- header buttons ---------- */
@@ -522,7 +570,7 @@ function closeSet() {
   if (setKey() !== before) {
     for (const k in decks) delete decks[k];
     buildC();
-    if (view !== 'home') { round++; bgI++; GAMES[view].start(false); }
+    if (view !== 'home') { const g = GAMES[view]; if (g.stop) g.stop(); round++; bgI++; g.start(false); }
   }
   save();
 }
@@ -626,5 +674,12 @@ function start(data) {
   show(location.hash.slice(1), false);
   window.claude?.hot?.snapshot?.(() => ({S, stars: st.stars}));
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+// play.js adds more games through this, then calls TF.boot().
+window.TF = {
+  $, esc, shuffle, wait, lc, art, imgTag, say, tone, addStar, cheer, banner, burst, replay, toast, paint, fit, RM, S,
+  round: () => round, view: () => view,
+  addGame: (key, g) => { GAMES[key] = g; },
+  observe: el => roG.observe(el),
+  boot: () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
+};
 }
