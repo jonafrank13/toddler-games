@@ -4,8 +4,19 @@
 
 Little games for toddlers that work with no internet, made for long flights and car rides.
 
-- **Picture cards**: a big picture asks "What is this?". Tap the card to see the word and hear it said aloud.
-- **Shadow match**: a shadow shows who is hiding. Tap the picture that fits. It starts with 2 choices and grows to 4.
+Six games, each training a different skill:
+
+| Game | Skill | How it plays |
+| --- | --- | --- |
+| **Picture cards** | Words | A big picture asks "What is this?". Tap the card to see the word and hear it. |
+| **Shadow match** | Shapes | A shadow shows who is hiding. Tap the picture that fits. |
+| **Find it** | Listening | The voice asks "Where is the duck?". Tap the right picture. |
+| **Memory pairs** | Memory | Flip cards to find two the same. Starts with 2 pairs, grows to 6. |
+| **Odd one out** | Spotting | Three the same and one different. Tap the different one. |
+| **Count with me** | Numbers | Tap each picture and the voice counts along. |
+
+There are no fail screens: a wrong tap just fades that picture so the right one is easier to find.
+Games that grow in difficulty add more pictures after 3 right answers in a row and ease off after 2 misses.
 
 It runs in any modern browser on phones, iPads and computers and can be installed as an app (PWA).
 Before a trip, open it once while online and press **Download for offline** on the home screen.

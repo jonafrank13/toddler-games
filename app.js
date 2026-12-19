@@ -2,7 +2,7 @@
 {
 const D = window.TF_DATA;
 const SHELL = self.TF_SHELL || [], ASSETS = self.TF_ASSETS || [], ABYTES = self.TF_ASSET_BYTES || 0;
-const CACHE = 'tf-v1';                      // keep in step with sw.js
+const CACHE = 'tf-v2';                      // keep in step with sw.js
 const KEY = 'tinyflyers.v1';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,6 +10,7 @@ const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const lc = s => s.toLowerCase();
 
 /* ---------- pictures ---------- */
 const code = e => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => h !== 'fe0f').join('-');
@@ -51,10 +52,14 @@ for (const s of D.sets) for (const [p, name, say] of s.items) {
   ITEMS.push(it); BY[it.id] = it;
 }
 const art = it => it.kind === 'colour' ? solid(BLOB, it.p) : it.kind === 'shape' ? solid(...SHAPES[it.p]) : imgTag(it.p);
+const plural = it => it.kind === 'emoji' && /s$/.test(it.name) && it.name !== 'Bus';
+const whereIs = it => it.kind === 'colour' ? `Which one is ${lc(it.name)}?` : plural(it) ? `Where are the ${lc(it.name)}?` : `Where is the ${lc(it.name)}?`;
+const thatIs = it => it.kind === 'colour' ? `That's ${lc(it.name)}.` : plural(it) ? `Those are the ${lc(it.name)}.` : `That's the ${lc(it.name)}.`;
+const NUM = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 /* ---------- saved state ---------- */
-const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voice: '', rate: .85, cs: 'title', nc: 'auto'};
-const st = {stars: 0, c: {order: [], pos: 0, rev: false}, h: {deck: [], target: '', opts: [], n: 2, streak: 0, miss: 0}};
+const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voice: '', rate: .85, cs: 'title', nc: 'auto', mp: 'auto', cmax: 5};
+const st = {stars: 0};
 let view = 'home', bgI = Math.floor(Math.random() * 8), busy = false, round = 0;
 function save() { try { localStorage.setItem(KEY, JSON.stringify({S, stars: st.stars})); } catch (e) {} }
 
@@ -104,7 +109,7 @@ function unlock() {            // called inside a tap so iPhone and iPad allow s
 }
 
 /* ---------- shared bits ---------- */
-const card = $('card'), pic = $('pic'), lab = $('lab'), fx = $('fx');
+const fx = $('fx');
 const LIGHT = ['#ffd23f','#5ec8f2','#ff9f45','#ff8fb8','#b69cff','#7fe0b0','#ff7a6b','#86b6ff'];
 const DARK  = ['#4a3a08','#0d3b57','#5a2a0a','#5c1d3c','#33246b','#0e4a36','#5c1e1a','#1b2f66'];
 const CONF  = ['#ff4d6d','#ffb400','#3a86ff','#2ec27e','#9b5de5','#ff7f11'];
@@ -117,7 +122,7 @@ function burst(el, big) {
   if (RM.matches) return;
   const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .42;
   for (let i = 0, n = big ? 34 : 16; i < n; i++) {
-    const p = document.createElement('i'), a = Math.random() * Math.PI * 2, d = r.width * (.35 + Math.random() * (big ? .9 : .45));
+    const p = document.createElement('i'), a = Math.random() * Math.PI * 2, d = Math.max(r.width, 120) * (.35 + Math.random() * (big ? .9 : .45));
     p.className = 'p' + (i % 3 === 0 ? ' s' : '');
     p.style.cssText = `left:${cx}px;top:${cy}px;--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;--r:${Math.round(Math.random() * 540)}deg;background:${CONF[i % CONF.length]}`;
     p.addEventListener('animationend', () => p.remove());
@@ -137,15 +142,61 @@ function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1900);
 }
+// Pictures from the sets the grown-up picked, or from everything if that leaves too few.
+function pool(min, ok = () => true) {
+  let p = ITEMS.filter(i => S.sets.includes(i.set) && ok(i));
+  if (p.length < min) p = ITEMS.filter(ok);
+  return p;
+}
+const decks = {};
+function drawFrom(game, p) {           // goes through every picture before repeating one
+  const ids = new Set(p.map(i => i.id));
+  let d = (decks[game] || []).filter(id => ids.has(id));
+  if (!d.length) { d = shuffle(p.map(i => i.id)); if (d.length > 1 && d[0] === decks[game + ':last']) d.push(d.shift()); }
+  const id = d.shift(); decks[game] = d; decks[game + ':last'] = id;
+  return BY[id];
+}
+function distractors(t, p, k, hard) {  // easy: other sets first; hard: look-alikes from the same set first
+  const other = shuffle(p.filter(i => i.id !== t.id && i.set !== t.set)), same = shuffle(p.filter(i => i.id !== t.id && i.set === t.set));
+  return (hard ? same.concat(other) : other.concat(same)).slice(0, k);
+}
+const tileHTML = (it, i, extra = '') => `<button class="ch enter" data-id="${esc(it.id)}" style="--i:${i}${extra}" aria-label="${esc(it.name)}"><span class="art">${art(it)}</span></button>`;
+function fit(area, grid, n, cap = 300) {  // biggest square tiles that fit the space
+  const W = area.clientWidth, H = area.clientHeight; if (!W || !H || !n) return;
+  const g = Math.round(Math.max(10, Math.min(W, H) * .04));
+  let best = 0, cols = 1;
+  for (let c = n; c >= 1; c--) {          // on a tie, keep the wider row
+    const r = Math.ceil(n / c), s = Math.min(cap, (W - g * (c - 1)) / c, (H - g * (r - 1) - 10) / r);
+    if (s > best) { best = s; cols = c; }
+  }
+  grid.style.setProperty('--ts', Math.floor(best) + 'px');
+  grid.style.setProperty('--cols', cols);
+  grid.style.setProperty('--g', g + 'px');
+}
+function afterWin(next, ms = 1900) {   // short pause to enjoy it, then a new round
+  const my = round;
+  (async () => {
+    await wait(ms);
+    for (let i = 0; i < 20 && synth && synth.speaking; i++) await wait(200);
+    if (my === round) { bgI++; paint(); next(true); }
+  })();
+}
+// Difficulty grows after 3 right answers in a row and eases off after 2 misses on one picture.
+function onWin(o, lv) { o.streak++; if (o.streak % 3 === 0 && o.li < lv.length - 1) o.li++; }
+function onMiss(o) { o.streak = 0; o.miss++; if (o.miss === 2 && o.li > 0) o.li--; }
+const LV2 = [2, 3, 4], LV3 = [3, 4, 6], LVP = [2, 3, 4, 6];
+document.addEventListener('animationend', e => { if (e.target.classList && e.target.classList.contains('ch')) e.target.classList.remove('enter', 'no', 'yay'); });
+function wrong(b) { replay(b, 'no'); b.classList.add('dim'); b.disabled = true; tone([300, 250], .18, .07); }
 
-/* ---------- game 1: picture cards ---------- */
-const C = st.c;
+/* ---------- game: picture cards ---------- */
+const card = $('card'), pic = $('pic'), lab = $('lab');
+const C = {order: [], pos: 0, rev: false};
 const curC = () => BY[C.order[C.pos]];
 function buildC() {
   const last = curC();
-  const pool = shuffle(ITEMS.filter(i => S.sets.includes(i.set)).map(i => i.id));
-  if (last && pool.length > 1 && pool[0] === last.id) pool.push(pool.shift());
-  C.order = pool; C.pos = 0; C.rev = false;
+  const p = shuffle(ITEMS.filter(i => S.sets.includes(i.set)).map(i => i.id));
+  if (last && p.length > 1 && p[0] === last.id) p.push(p.shift());
+  C.order = p; C.pos = 0; C.rev = false;
 }
 const caseOf = n => S.cs === 'upper' ? n.toUpperCase() : S.cs === 'lower' ? n.toLowerCase() : n;
 function wordHTML(it) {
@@ -194,70 +245,28 @@ card.addEventListener('pointerup', e => {
 card.addEventListener('pointercancel', () => { down = null; });
 card.addEventListener('click', e => { if (e.detail === 0) reveal(); });
 
-/* ---------- game 2: shadow match ---------- */
-const H = st.h, sp = $('sp'), choices = $('choices');
-function poolH() {
-  let p = ITEMS.filter(i => i.kind !== 'colour' && S.sets.includes(i.set));
-  if (p.length < 6) p = ITEMS.filter(i => i.kind !== 'colour');
-  return p;
-}
-const countH = () => S.nc === 'auto' ? H.n : +S.nc;
-function newRound(speak) {
-  const pool = poolH(), ids = new Set(pool.map(i => i.id));
-  H.deck = H.deck.filter(id => ids.has(id));
-  if (!H.deck.length) H.deck = shuffle(pool.map(i => i.id));
-  let t = H.deck.shift();
-  if (t === H.target && H.deck.length) { H.deck.push(t); t = H.deck.shift(); }
-  const target = BY[t], n = Math.min(countH(), pool.length);
-  // Pick look-alikes from other sets first so early rounds are easy to tell apart.
-  const others = shuffle(pool.filter(i => i.set !== target.set)).concat(shuffle(pool.filter(i => i.set === target.set && i.id !== t)));
-  H.target = t; H.opts = shuffle([t, ...others.slice(0, n - 1).map(i => i.id)]); H.miss = 0; H.done = false;
-  drawH(true);
-  if (speak && S.ask) say(['Who is hiding?']);
-}
-function drawH(enter) {
-  const t = BY[H.target]; if (!t) return;
+/* ---------- game: shadow match ---------- */
+const H = {li: 0, streak: 0, miss: 0, target: '', done: false}, sp = $('sp'), shG = $('choices');
+function newShadow(speak) {
   paint();
+  const p = pool(6, i => i.kind !== 'colour'), t = drawFrom('shadow', p);
+  const n = Math.min(S.nc === 'auto' ? LV2[H.li] : +S.nc, p.length);
+  H.target = t.id; H.miss = 0; H.done = false;
   sp.classList.remove('got');
   sp.innerHTML = `<span class="art sil">${art(t)}</span>`;
-  sp.setAttribute('aria-label', H.done ? t.name : 'A shadow. Who is hiding?');
-  choices.innerHTML = H.opts.map((id, i) => `<button class="ch${enter ? ' enter' : ''}" data-id="${esc(id)}" style="--i:${i}" aria-label="${esc(BY[id].name)}"><span class="art">${art(BY[id])}</span></button>`).join('');
-  layoutH();
+  sp.setAttribute('aria-label', 'A shadow. Who is hiding?');
+  shG.innerHTML = shuffle([t, ...distractors(t, p, n - 1, H.li > 1)]).map((it, i) => tileHTML(it, i)).join('');
+  fit($('cA'), shG, n);
+  if (speak && S.ask) say(['Who is hiding?']);
 }
-function layoutH() {
-  const box = $('cA'), W = box.clientWidth, Hh = box.clientHeight, n = H.opts.length || 2;
-  if (!W || !Hh) return;
-  const g = Math.round(Math.max(10, Math.min(W, Hh) * .05));
-  let best = 0, cols = 1;
-  for (let c = 1; c <= n; c++) {
-    const r = Math.ceil(n / c), s = Math.min((W - g * (c - 1)) / c, (Hh - g * (r - 1) - 8) / r);
-    if (s > best) { best = s; cols = c; }
-  }
-  best = Math.floor(Math.min(best, 240));
-  choices.style.setProperty('--ts', best + 'px');
-  choices.style.setProperty('--cols', cols);
-  choices.style.setProperty('--g', g + 'px');
-}
-const roH = new ResizeObserver(() => { if (view === 'shadows') layoutH(); });
-roH.observe($('cA'));
-choices.addEventListener('animationend', e => e.target.classList.remove('enter', 'no'));
-choices.addEventListener('click', e => {
+shG.addEventListener('click', e => {
   const b = e.target.closest('.ch'); if (!b || H.done || b.classList.contains('dim')) return;
-  b.classList.remove('enter');
   const it = BY[b.dataset.id];
-  if (b.dataset.id !== H.target) {
-    replay(b, 'no'); b.classList.add('dim'); b.disabled = true;
-    tone([300, 250], .18, .07); H.streak = 0; H.miss++;
-    if (S.nc === 'auto' && H.miss >= 2 && H.n > 2) H.n--;
-    say(['Try again!']);
-    return;
-  }
-  H.done = true; H.streak++;
-  if (S.nc === 'auto') { if (H.streak >= 6) H.n = 4; else if (H.streak >= 3) H.n = Math.max(H.n, 3); }
-  const my = ++round, a = sp.querySelector('.art').getBoundingClientRect(), r = b.getBoundingClientRect();
-  if (!RM.matches) {
-    b.style.transform = `translate(${a.left + a.width / 2 - r.left - r.width / 2}px,${a.top + a.height / 2 - r.top - r.height / 2}px) scale(${a.width / (r.width * .74)})`;
-  }
+  b.classList.remove('enter');
+  if (it.id !== H.target) { wrong(b); onMiss(H); say(['Try again!']); return; }
+  H.done = true; onWin(H, LV2);
+  const my = round, a = sp.querySelector('.art').getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (!RM.matches) b.style.transform = `translate(${a.left + a.width / 2 - r.left - r.width / 2}px,${a.top + a.height / 2 - r.top - r.height / 2}px) scale(${a.width / (r.width * .74)})`;
   setTimeout(() => {
     if (my !== round) return;
     b.classList.add('gone');
@@ -266,37 +275,164 @@ choices.addEventListener('click', e => {
     addStar(sp);
     say(['Yes! ' + it.name + '!', it.say]);
   }, RM.matches ? 0 : 430);
-  (async () => {
-    await wait(2000);
-    for (let i = 0; i < 20 && synth && synth.speaking; i++) await wait(200);
-    if (my === round && view === 'shadows') { bgI++; newRound(true); }
-  })();
+  afterWin(newShadow, 2000);
+});
+
+/* ---------- game: find it (listening) ---------- */
+const F = {li: 0, streak: 0, miss: 0, target: '', done: false}, fG = $('findG');
+function newFind(speak) {
+  paint();
+  const p = pool(6), t = drawFrom('find', p), n = Math.min(S.nc === 'auto' ? LV2[F.li] : +S.nc, p.length);
+  F.target = t.id; F.miss = 0; F.done = false;
+  $('findP').textContent = whereIs(t);
+  fG.innerHTML = shuffle([t, ...distractors(t, p, n - 1, F.li > 1)]).map((it, i) => tileHTML(it, i)).join('');
+  fit($('findA'), fG, n);
+  if (speak) say([whereIs(t)]);           // the question is the game, so it is always asked
+}
+fG.addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b || F.done || b.classList.contains('dim')) return;
+  const it = BY[b.dataset.id], t = BY[F.target];
+  b.classList.remove('enter');
+  if (it.id !== t.id) { wrong(b); onMiss(F); say([thatIs(it), whereIs(t)]); return; }
+  F.done = true; onWin(F, LV2);
+  b.classList.add('hit'); replay(b, 'yay');
+  for (const o of fG.children) if (o !== b) o.classList.add('dim');
+  $('findP').textContent = 'Yes! ' + it.name + '!';
+  addStar(b); say(['Yes! ' + it.name + '!', it.say]);
+  afterWin(newFind);
+});
+
+/* ---------- game: odd one out (spotting) ---------- */
+const O = {li: 0, streak: 0, miss: 0, odd: '', done: false}, oG = $('oddG');
+function newOdd(speak) {
+  paint();
+  const p = pool(6), a = drawFrom('odd', p), n = LV3[O.li];
+  const b = distractors(a, p, 1, O.li > 0)[0];
+  const pos = Math.floor(Math.random() * n);
+  O.odd = b.id; O.miss = 0; O.done = false;
+  $('oddP').textContent = 'Which one is different?';
+  oG.innerHTML = Array.from({length: n}, (_, i) => tileHTML(i === pos ? b : a, i)).join('');
+  fit($('oddA'), oG, n);
+  if (speak && S.ask) say(['Which one is different?']);
+}
+oG.addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b || O.done || b.classList.contains('dim')) return;
+  b.classList.remove('enter');
+  if (b.dataset.id !== O.odd) { wrong(b); onMiss(O); say(['Look again!']); return; }
+  const it = BY[O.odd];
+  O.done = true; onWin(O, LV3);
+  b.classList.add('hit'); replay(b, 'yay');
+  $('oddP').textContent = 'You found it!';
+  addStar(b); say(['You found it!', it.name + '!']);
+  afterWin(newOdd);
+});
+
+/* ---------- game: memory pairs ---------- */
+const M = {li: 0, cards: [], open: [], got: 0, lock: false}, mG = $('pairsG');
+const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.4.9-4.7 4.5 1.1 6.4L12 17.3l-5.7 3 1.1-6.4-4.7-4.5 6.4-.9z" fill="#fff"/></svg>';
+function newPairs(speak) {
+  paint();
+  const p = pool(6), k = Math.min(S.mp === 'auto' ? LVP[M.li] : +S.mp, p.length);
+  const picks = shuffle(p.slice()).slice(0, k);
+  M.cards = shuffle([...picks, ...picks].map(i => i.id)); M.open = []; M.got = 0; M.lock = false;
+  $('pairsP').textContent = 'Find the pairs';
+  mG.innerHTML = M.cards.map((id, i) => `<button class="ch mc enter" data-i="${i}" data-id="${esc(id)}" style="--i:${i}" aria-label="Card ${i + 1}, face down"><span class="flip"><span class="face back">${BACK}</span><span class="face front"><span class="art">${art(BY[id])}</span></span></span></button>`).join('');
+  fit($('pairsA'), mG, M.cards.length, 260);
+  if (speak && S.ask) say(['Find the pairs!']);
+}
+mG.addEventListener('click', e => {
+  const b = e.target.closest('.mc'); if (!b || M.lock || b.classList.contains('open')) return;
+  const it = BY[b.dataset.id];
+  b.classList.remove('enter'); b.classList.add('open'); b.setAttribute('aria-label', it.name);
+  tone([520 + M.open.length * 140], .12, .06);
+  M.open.push(b);
+  if (M.open.length < 2) { say([it.name]); return; }
+  const [x, y] = M.open, my = round; M.open = []; M.lock = true;
+  if (x.dataset.id === y.dataset.id) {
+    say([it.name + '!', 'A pair!']);
+    setTimeout(() => {
+      if (my !== round) return;
+      x.classList.add('got'); y.classList.add('got'); M.got++; M.lock = false;
+      addStar(y);
+      if (M.got * 2 === M.cards.length) {
+        burst(mG, true);
+        $('pairsP').textContent = 'You found them all!';
+        say(['You found them all!']);
+        if (S.mp === 'auto' && M.li < LVP.length - 1) M.li++;
+        afterWin(newPairs, 2200);
+      }
+    }, 450);
+  } else {
+    say([it.name]);
+    setTimeout(() => {
+      if (my !== round) return;
+      for (const c of [x, y]) { c.classList.remove('open'); c.setAttribute('aria-label', 'Card, face down'); }
+      tone([330], .14, .05); M.lock = false;
+    }, 1200);
+  }
+});
+
+/* ---------- game: count with me ---------- */
+const K = {n: 0, c: 0, last: 0, done: false}, kG = $('countG');
+function newCount(speak) {
+  paint();
+  const p = pool(4, i => i.kind !== 'colour'), it = drawFrom('count', p), max = +S.cmax || 5;
+  let n = 1 + Math.floor(Math.random() * max);
+  if (n === K.last && max > 1) n = n % max + 1;
+  K.last = n; K.n = n; K.c = 0; K.done = false;
+  $('countN').textContent = '0'; $('countT').textContent = 'Tap each one to count';
+  kG.innerHTML = Array.from({length: n}, (_, i) => tileHTML(it, i, `;--rot:${(Math.random() * 16 - 8).toFixed(1)}deg`)).join('');
+  fit($('countA'), kG, n, 260);
+  if (speak && S.ask) say(["Let's count!"]);
+}
+kG.addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b || K.done || b.classList.contains('done')) return;
+  K.c++;
+  b.classList.remove('enter'); b.classList.add('done'); b.dataset.n = K.c; replay(b, 'yay');
+  $('countN').textContent = K.c; replay($('countN'), 'bump');
+  tone([392 + K.c * 50], .16, .08);
+  if (K.c < K.n) { say([NUM[K.c - 1]]); return; }
+  K.done = true;
+  const w = NUM[K.n - 1];
+  $('countT').textContent = `You counted ${lc(w)}!`;
+  addStar($('countN')); say([w + '!', `You counted ${lc(w)}!`]);
+  afterWin(newCount, 2000);
 });
 
 /* ---------- views ---------- */
-const TITLES = {cards: 'Picture cards', shadows: 'Shadow match'};
+const GAMES = {
+  cards: {t: 'Picture cards', m: 'cardsM',
+    start: s => { if (!C.order.length || C.order.some(id => !BY[id])) buildC(); C.rev = false; drawC(); if (s && S.ask) say(['What is this?']); },
+    hear: () => { const it = curC(); if (it) C.rev ? sayC(it) : say(['What is this?']); }},
+  shadows: {t: 'Shadow match', m: 'shadowM', start: newShadow, fit: () => fit($('cA'), shG, shG.children.length),
+    hear: () => { const t = BY[H.target]; if (t) H.done ? say([t.name + '!', t.say]) : say(['Who is hiding?']); }},
+  find: {t: 'Find it', m: 'findM', start: newFind, fit: () => fit($('findA'), fG, fG.children.length),
+    hear: () => { const t = BY[F.target]; if (t) say(F.done ? [t.name + '!', t.say] : [whereIs(t)]); }},
+  odd: {t: 'Odd one out', m: 'oddM', start: newOdd, fit: () => fit($('oddA'), oG, oG.children.length),
+    hear: () => say(O.done ? ['You found it!'] : ['Which one is different?'])},
+  pairs: {t: 'Memory pairs', m: 'pairsM', start: newPairs, fit: () => fit($('pairsA'), mG, mG.children.length, 260),
+    hear: () => say(['Find the pairs!'])},
+  count: {t: 'Count with me', m: 'countM', start: newCount, fit: () => fit($('countA'), kG, kG.children.length, 260),
+    hear: () => say(K.done ? [`You counted ${lc(NUM[K.n - 1])}!`] : K.c ? [NUM[K.c - 1]] : ["Let's count!"])}
+};
 function show(v, speak) {
-  if (!TITLES[v]) v = 'home';
+  if (!GAMES[v]) v = 'home';
   view = v; round++;
   if (synth) synth.cancel();
   $('home').hidden = v !== 'home';
   $('game').hidden = v === 'home';
   if (v === 'home') { offlineCheck(); return; }
-  $('gTitle').textContent = TITLES[v];
-  $('cardsM').hidden = v !== 'cards';
-  $('shadowM').hidden = v !== 'shadows';
+  const g = GAMES[v];
+  $('gTitle').textContent = g.t;
+  for (const k in GAMES) $(GAMES[k].m).hidden = k !== v;
   $('backB').hidden = v !== 'cards';
-  $('nextB').setAttribute('aria-label', v === 'cards' ? 'Next picture' : 'New shadow');
+  $('nextB').setAttribute('aria-label', v === 'cards' ? 'Next picture' : 'Next one');
   $('starN').textContent = st.stars;
-  bgI++;
-  if (v === 'cards') {
-    if (!C.order.length || C.order.some(id => !BY[id])) buildC();
-    C.rev = false; drawC();
-    if (speak && S.ask) say(['What is this?']);
-  } else {
-    newRound(speak);
-  }
+  bgI++; paint();
+  g.start(speak);
 }
+const roG = new ResizeObserver(() => { const g = GAMES[view]; if (g && g.fit) g.fit(); });
+for (const id of ['cA', 'findA', 'oddA', 'pairsA', 'countA']) roG.observe($(id));
 for (const t of document.querySelectorAll('[data-go]')) t.addEventListener('click', () => {
   unlock();
   const v = t.dataset.go;
@@ -310,12 +446,13 @@ $('homeB').addEventListener('click', () => {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   show('home');
 });
-$('nextB').addEventListener('click', () => view === 'cards' ? goC(1) : (round++, bgI++, newRound(true)));
-$('backB').addEventListener('click', () => goC(-1));
-$('hearB').addEventListener('click', () => {
-  if (view === 'cards') { const it = curC(); if (it) C.rev ? sayC(it) : say(['What is this?']); }
-  else { const t = BY[H.target]; if (t) H.done ? say([t.name + '!', t.say]) : say(['Who is hiding?']); }
+$('nextB').addEventListener('click', () => {
+  if (view === 'cards') { goC(1); return; }
+  round++; bgI++; tone([520], .14, .06);
+  GAMES[view].start(true);
 });
+$('backB').addEventListener('click', () => goC(-1));
+$('hearB').addEventListener('click', () => { const g = GAMES[view]; if (g) g.hear(); });
 document.addEventListener('keydown', e => {
   if (!$('set').hidden) { if (e.key === 'Escape') closeSet(); return; }
   if (view !== 'cards') return;
@@ -358,14 +495,15 @@ for (const gear of document.querySelectorAll('.gear')) {
 
 /* ---------- grown-up settings ---------- */
 let before = '';
+const setKey = () => [S.sets.join(), S.nc, S.mp, S.cmax].join('|');
 const setIcon = s => s.kind === 'colour' ? solid(BLOB, '#e53935') : s.kind === 'shape' ? solid(...SHAPES.diamond) : imgTag(s.icon);
+const radio = (name, val) => { const r = document.querySelector(`input[name=${name}][value="${val}"]`); if (r) r.checked = true; };
 function drawSettings() {
   $('sets').innerHTML = D.sets.map(s => `<label class="chip"><input type="checkbox" value="${s.id}" ${S.sets.includes(s.id) ? 'checked' : ''}><span class="cb"><span class="ci">${setIcon(s)}</span>${esc(s.name)} <small>${s.items.length}</small></span></label>`).join('');
   for (const svg of $('sets').querySelectorAll('.ci svg')) svg.style.width = '24px';
   $('askT').checked = S.ask; $('sfxT').checked = S.sfx;
-  $(S.rate < .75 ? 'rateSlow' : 'rateMid').checked = true;
-  $({title: 'csTitle', upper: 'csUpper', lower: 'csLower'}[S.cs] || 'csTitle').checked = true;
-  $({auto: 'ncAuto', 2: 'nc2', 3: 'nc3', 4: 'nc4'}[S.nc] || 'ncAuto').checked = true;
+  radio('rate', S.rate < .75 ? '0.65' : '0.85');
+  radio('cs', S.cs); radio('nc', S.nc); radio('mp', S.mp); radio('cmax', S.cmax);
   loadVoices();
 }
 function loadVoices() {
@@ -378,11 +516,14 @@ function loadVoices() {
   voiceTip();
 }
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
-function openSet() { before = S.sets.join(); drawSettings(); $('set').hidden = false; $('closeB').focus(); }
+function openSet() { before = setKey(); drawSettings(); $('set').hidden = false; $('closeB').focus(); }
 function closeSet() {
   $('set').hidden = true;
-  if (S.sets.join() !== before) { buildC(); H.deck = []; if (view === 'cards') { bgI++; drawC(); } else if (view === 'shadows') newRound(false); }
-  else if (view === 'shadows' && S.nc !== 'auto' && H.opts.length !== countH() && !H.done) newRound(false);
+  if (setKey() !== before) {
+    for (const k in decks) delete decks[k];
+    buildC();
+    if (view !== 'home') { round++; bgI++; GAMES[view].start(false); }
+  }
   save();
 }
 $('sets').addEventListener('change', e => {
@@ -395,7 +536,9 @@ $('sfxT').addEventListener('change', e => { S.sfx = e.target.checked; tone([660,
 $('voiceS').addEventListener('change', e => { S.voice = e.target.value; say(['Hello! What is this?']); });
 for (const r of document.querySelectorAll('input[name=rate]')) r.addEventListener('change', e => { S.rate = +e.target.value; say(['Dog!']); });
 for (const r of document.querySelectorAll('input[name=cs]')) r.addEventListener('change', e => { S.cs = e.target.value; if (C.rev && view === 'cards') labC(); });
-for (const r of document.querySelectorAll('input[name=nc]')) r.addEventListener('change', e => { S.nc = e.target.value; if (S.nc !== 'auto') H.n = +S.nc; });
+for (const r of document.querySelectorAll('input[name=nc]')) r.addEventListener('change', e => { S.nc = e.target.value; });
+for (const r of document.querySelectorAll('input[name=mp]')) r.addEventListener('change', e => { S.mp = e.target.value; });
+for (const r of document.querySelectorAll('input[name=cmax]')) r.addEventListener('change', e => { S.cmax = +e.target.value; });
 $('testB').addEventListener('click', () => { if (S.mute) toast('Sound is off: tap the speaker in a game'); else say(['Hello! Let’s play.']); });
 $('closeB').addEventListener('click', closeSet);
 $('doneB').addEventListener('click', closeSet);
@@ -429,8 +572,8 @@ function setOff(have, total, busyNow) {
   $('offBox').classList.toggle('ok', ok);
   $('offBar').style.width = Math.round(have / total * 100) + '%';
   $('offT').textContent = ok ? 'Ready for the plane ✓' : busyNow ? 'Saving…' : 'Get ready for the plane';
-  $('offS').textContent = ok ? `Everything is saved on this device (${ASSETS.length} pictures). The games work with no internet.` :
-    busyNow ? `${have} of ${total} files saved` : `Save all ${ASSETS.length} pictures and the games on this device (about ${mb(ABYTES + 120000)}) so they work with no internet.`;
+  $('offS').textContent = ok ? `Everything is saved on this device (${ASSETS.length} pictures, ${Object.keys(GAMES).length} games). They work with no internet.` :
+    busyNow ? `${have} of ${total} files saved` : `Save all ${Object.keys(GAMES).length} games and ${ASSETS.length} pictures on this device (about ${mb(ABYTES + 140000)}) so they work with no internet.`;
   $('offB').querySelector('span').textContent = ok ? 'Check again' : 'Download for offline';
 }
 $('offB').addEventListener('click', async () => {
@@ -474,7 +617,7 @@ function start(data) {
   else { if (saved.S) Object.assign(S, saved.S); st.stars = +saved.stars || 0; }
   S.sets = (Array.isArray(S.sets) ? S.sets : []).filter(id => D.sets.some(s => s.id === id));
   if (!S.sets.length) S.sets = D.sets.map(s => s.id);
-  if (S.nc !== 'auto') H.n = +S.nc || 2;
+  if (![3, 5, 10].includes(+S.cmax)) S.cmax = 5;
   drawMute();
   show(location.hash.slice(1), false);
   window.claude?.hot?.snapshot?.(() => ({S, stars: st.stars}));

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tiny Flyers</title>
-<meta name="claude:search" content="Tiny Flyers is a set of offline toddler games for travel: Picture cards, a talking flash-card game, and Shadow match, where a child finds which picture fits a shadow. Bright sky-blue home screen with big game tiles, a download-for-offline button and grown-up settings behind a press-and-hold button. Installable as an app on phones, iPads and computers; like first-words flash cards and a shadow-matching puzzle.">
-<meta name="description" content="Offline toddler games for travel: talking picture flash cards and shadow matching. No ads, no tracking, works on phones, iPads and computers.">
+<meta name="claude:search" content="Tiny Flyers is a set of six offline toddler games for travel: talking picture cards, shadow match, find it (listening), memory pairs, odd one out and count with me. Bright sky-blue home screen with illustrated game tiles, a download-for-offline button and grown-up settings behind a press-and-hold button. Installable as an app on phones, iPads and computers; like first-words flash cards, matching puzzles and a counting game.">
+<meta name="description" content="Six offline toddler games for travel: picture cards, shadow match, find it, memory pairs, odd one out and counting. No ads, no tracking, works on phones, iPads and computers.">
 <meta name="theme-color" content="#5ec8f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -49,20 +49,33 @@ svg{display:block}
 h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 .lede{max-width:1100px;width:100%;margin:6px auto 18px;font-size:clamp(17px,2.4vw,21px);position:relative}
 .hb{max-width:1100px;width:100%;margin:0 auto;display:grid;gap:18px;align-content:center;position:relative}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.tile{background:var(--card);border-radius:32px;box-shadow:0 8px 0 var(--shade);padding:18px 18px 22px;display:grid;grid-template-rows:auto auto auto;justify-items:center;text-align:center;gap:4px;transition:transform .15s}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,18px)}
+@media (min-width:760px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{background:var(--card);border-radius:clamp(22px,3vw,32px);box-shadow:0 8px 0 var(--shade);padding:clamp(10px,1.6vw,16px) clamp(10px,1.6vw,16px) clamp(14px,2vw,20px);display:grid;grid-template-rows:auto auto auto auto;justify-items:center;align-content:start;text-align:center;gap:4px;transition:transform .15s}
 .tile:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shade)}
-.tart{width:100%;height:clamp(150px,min(30vw,28vh),320px);position:relative;display:block;border-radius:22px;margin-bottom:10px}
+.tart{width:100%;height:clamp(104px,min(24vw,19vh),220px);position:relative;display:block;border-radius:clamp(16px,2vw,22px);margin-bottom:8px;overflow:hidden}
 .tart.cards{background:#ffd23f}.tart.shad{background:#b69cff}
-.tart i{position:absolute;left:50%;top:50%;width:clamp(96px,min(17vw,16vh),150px);aspect-ratio:4/5;margin:calc(clamp(96px,min(17vw,16vh),150px)*-.625) 0 0 calc(clamp(96px,min(17vw,16vh),150px)*-.5);background:#fff;border-radius:18px;box-shadow:0 6px 0 rgba(35,32,58,.18);display:grid;place-items:center}
+.tart{--w:clamp(60px,min(13vw,11vh),118px)}
+.tart i{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:4/5;margin:calc(var(--w)*-.625) 0 0 calc(var(--w)*-.5);background:#fff;border-radius:18%;box-shadow:0 5px 0 rgba(35,32,58,.18);display:grid;place-items:center}
 .tart.cards i:nth-child(1){transform:rotate(-14deg) translateX(-34%)}.tart.cards i:nth-child(2){transform:rotate(12deg) translateX(34%)}
 .tart.cards i img{width:72%}
-.tart.shad i{aspect-ratio:1;margin-top:calc(clamp(96px,min(17vw,16vh),150px)*-.5);border-radius:50%}
+.tart.shad i{aspect-ratio:1;margin-top:calc(var(--w)*-.5);border-radius:50%}
 .tart.shad i:nth-child(1){transform:translateX(-62%);background:#ebe5f7}.tart.shad i:nth-child(2){transform:translateX(62%) rotate(6deg)}
 .tart.shad i img{width:70%}
 .sil img,.sil svg,.sil .emo{filter:brightness(0);opacity:.78}
-.tn{font-size:clamp(26px,3.6vw,34px);font-weight:700;line-height:1.1}
-.td{font-size:17px;opacity:.75}
+.tart.find{background:#ff9f45}.tart.pairs{background:#7fe0b0}.tart.odd{background:#ff8fb8}.tart.count{background:#ff7a6b}
+.tart.row{display:flex;align-items:center;justify-content:center;gap:5%}
+.tart.row i{position:relative;left:auto;top:auto;margin:0;width:27%;aspect-ratio:1;border-radius:50%;flex:none}
+.tart.row i img{width:72%}
+.tart.row i.hit{box-shadow:0 0 0 5px #fff,0 0 0 10px #23203a}
+.tart.pairs{gap:4%}.tart.pairs i{width:19%;aspect-ratio:4/5;border-radius:18%}
+.tart.pairs i:nth-child(2){transform:rotate(-6deg)}.tart.pairs i:nth-child(3){transform:rotate(6deg)}
+.bk,.face.back{background:#23203a radial-gradient(circle at 30% 25%,#6a5ae0,transparent 60%),#23203a}
+.tart .bk{background-image:radial-gradient(circle,#fff 0 9%,transparent 10%);background-size:50% 40%;background-color:#5b4bd6}
+.tart.count i::after{content:attr(data-n);position:absolute;top:-10%;right:-10%;width:40%;aspect-ratio:1;border-radius:50%;background:#23203a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:clamp(12px,1.6vw,18px)}
+.tk{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft)}
+.tn{font-size:clamp(19px,2.6vw,30px);font-weight:700;line-height:1.1}
+.td{font-size:clamp(14px,1.5vw,16px);opacity:.75;line-height:1.25}
 .ready{background:var(--card);border-radius:28px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;box-shadow:0 6px 0 var(--shade)}
 .ready b{display:block;font-size:22px;line-height:1.15}
 .ready .rs{display:block;font-size:16px;opacity:.8;margin-top:2px}
@@ -91,11 +104,27 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
     <div class="games">
       <button class="tile" data-go="cards">
         <span class="tart cards" aria-hidden="true"><i></i><i></i><i><img src="img/1f436.svg" alt="" draggable="false"></i></span>
-        <span class="tn">Picture cards</span><span class="td">Look, say it, tap to hear it</span>
+        <span class="tk">Words</span><span class="tn">Picture cards</span><span class="td">Look, say it, tap to hear it</span>
       </button>
       <button class="tile" data-go="shadows">
         <span class="tart shad" aria-hidden="true"><i class="sil"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f986.svg" alt="" draggable="false"></i></span>
-        <span class="tn">Shadow match</span><span class="td">Who is hiding in the shadow?</span>
+        <span class="tk">Shapes</span><span class="tn">Shadow match</span><span class="td">Who is hiding in the shadow?</span>
+      </button>
+      <button class="tile" data-go="find">
+        <span class="tart row find" aria-hidden="true"><i><img src="img/1f42e.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f437.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Listening</span><span class="tn">Find it</span><span class="td">“Where is the duck?”</span>
+      </button>
+      <button class="tile" data-go="pairs">
+        <span class="tart row pairs" aria-hidden="true"><i class="bk"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="bk"></i></span>
+        <span class="tk">Memory</span><span class="tn">Memory pairs</span><span class="td">Flip the cards, find two the same</span>
+      </button>
+      <button class="tile" data-go="odd">
+        <span class="tart row odd" aria-hidden="true"><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f34c.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Spotting</span><span class="tn">Odd one out</span><span class="td">Which one is different?</span>
+      </button>
+      <button class="tile" data-go="count">
+        <span class="tart row count" aria-hidden="true"><i data-n="1"><img src="img/1f986.svg" alt="" draggable="false"></i><i data-n="2"><img src="img/1f986.svg" alt="" draggable="false"></i><i data-n="3"><img src="img/1f986.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Numbers</span><span class="tn">Count with me</span><span class="td">Tap each one: one, two, three!</span>
       </button>
     </div>
     <div class="ready" id="offBox" hidden>
@@ -208,6 +237,47 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
   </main>
 
 <style>
+.gm2{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2vh,18px);padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));justify-items:center;min-height:0}
+.gA{container-type:size;display:grid;place-items:center;width:100%;min-height:0}
+.prompt{margin:0;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border-radius:999px;padding:10px 24px;font-size:clamp(20px,4.4vw,32px);font-weight:600;line-height:1.15;box-shadow:0 5px 0 var(--shade);max-width:100%;text-align:center}
+.prompt .num{font-size:1.7em;line-height:1;min-width:1.1ch;font-weight:700;display:inline-block}
+.prompt .num.bump{animation:bump .5s}
+.ch{position:relative}
+.ch.hit{box-shadow:0 0 0 6px #2ec27e,0 7px 0 var(--shade)}
+.ch.yay{animation:yay .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes yay{30%{transform:scale(1.15) rotate(-4deg)}60%{transform:scale(.96) rotate(2deg)}}
+#countG .art{transform:rotate(var(--rot,0deg))}
+.ch.done{box-shadow:0 0 0 5px #2ec27e,0 7px 0 var(--shade)}
+.ch.done::after{content:attr(data-n);position:absolute;top:-9%;right:-9%;width:38%;height:38%;border-radius:50%;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-weight:700;font-size:calc(var(--ts,120px) * .22);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.mc{background:none;box-shadow:none;perspective:900px}
+.flip{position:relative;display:block;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mc.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22%;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 0 var(--shade)}
+.face.back{background-color:#5b4bd6;background-image:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 55%)}
+.face.back svg{width:42%}
+.face.front{background:var(--card);transform:rotateY(180deg)}
+.face .art{width:74%;display:grid;place-items:center}
+.face .art img,.face .art svg{width:100%;height:auto}
+.mc.got .face.front{box-shadow:0 0 0 5px #2ec27e,0 6px 0 var(--shade)}
+</style>
+  <main class="gm2" id="findM" hidden>
+    <p class="prompt" id="findP" aria-live="polite">Where is the duck?</p>
+    <div class="gA" id="findA"><div class="choices" id="findG"></div></div>
+  </main>
+  <main class="gm2" id="oddM" hidden>
+    <p class="prompt" id="oddP" aria-live="polite">Which one is different?</p>
+    <div class="gA" id="oddA"><div class="choices" id="oddG"></div></div>
+  </main>
+  <main class="gm2" id="pairsM" hidden>
+    <p class="prompt" id="pairsP" aria-live="polite">Find the pairs</p>
+    <div class="gA" id="pairsA"><div class="choices" id="pairsG"></div></div>
+  </main>
+  <main class="gm2" id="countM" hidden>
+    <p class="prompt" aria-live="polite"><b class="num" id="countN">0</b><span id="countT">Tap each one to count</span></p>
+    <div class="gA" id="countA"><div class="choices" id="countG"></div></div>
+  </main>
+
+<style>
 .gf{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,40px);padding:6px 16px max(18px,env(safe-area-inset-bottom))}
 .rb{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 var(--shade)}
 .rb svg{width:30px;height:30px}
@@ -278,7 +348,7 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
     </div>
     <h3>Picture sets</h3>
     <div class="chips" id="sets"></div>
-    <p class="note">Shadow match skips Colours, since every colour has the same shadow.</p>
+    <p class="note">Shadow match and Count with me skip Colours, since every colour has the same shadow.</p>
     <h3>Talking</h3>
     <label class="tg"><input type="checkbox" id="askT"><span>Ask a question on each new picture</span></label>
     <label class="tg"><input type="checkbox" id="sfxT"><span>Chimes and pops</span></label>
@@ -297,14 +367,28 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
       <label><input type="radio" name="cs" id="csUpper" value="upper"><span>DOG</span></label>
       <label><input type="radio" name="cs" id="csLower" value="lower"><span>dog</span></label>
     </div>
-    <h3>Shadow match: pictures to choose from</h3>
+    <h3>Shadow match and Find it: pictures to choose from</h3>
     <div class="seg" role="radiogroup" aria-label="Number of choices">
-      <label><input type="radio" name="nc" id="ncAuto" value="auto"><span>Grows</span></label>
-      <label><input type="radio" name="nc" id="nc2" value="2"><span>2</span></label>
-      <label><input type="radio" name="nc" id="nc3" value="3"><span>3</span></label>
-      <label><input type="radio" name="nc" id="nc4" value="4"><span>4</span></label>
+      <label><input type="radio" name="nc" value="auto"><span>Grows</span></label>
+      <label><input type="radio" name="nc" value="2"><span>2</span></label>
+      <label><input type="radio" name="nc" value="3"><span>3</span></label>
+      <label><input type="radio" name="nc" value="4"><span>4</span></label>
     </div>
-    <p class="note">“Grows” starts with 2 and adds more after a few right answers in a row.</p>
+    <p class="note">“Grows” starts easy and adds more after a few right answers in a row. Odd one out grows the same way.</p>
+    <h3>Memory pairs: how many pairs</h3>
+    <div class="seg" role="radiogroup" aria-label="Number of pairs">
+      <label><input type="radio" name="mp" value="auto"><span>Grows</span></label>
+      <label><input type="radio" name="mp" value="2"><span>2</span></label>
+      <label><input type="radio" name="mp" value="3"><span>3</span></label>
+      <label><input type="radio" name="mp" value="4"><span>4</span></label>
+      <label><input type="radio" name="mp" value="6"><span>6</span></label>
+    </div>
+    <h3>Count with me: count up to</h3>
+    <div class="seg" role="radiogroup" aria-label="Count up to">
+      <label><input type="radio" name="cmax" value="3"><span>3</span></label>
+      <label><input type="radio" name="cmax" value="5"><span>5</span></label>
+      <label><input type="radio" name="cmax" value="10"><span>10</span></label>
+    </div>
     <button class="pill" id="doneB">Done</button>
     <p class="small">Stars and settings are kept only on this device. Pictures: <a href="https://github.com/googlefonts/noto-emoji">Noto Emoji</a> by Google, Apache License 2.0. Font: Fredoka, SIL Open Font License.</p>
   </div>
