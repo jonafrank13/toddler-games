@@ -423,6 +423,7 @@ async function offlineCheck() {
   } catch (e) { $('offBox').hidden = true; }
 }
 function setOff(have, total, busyNow) {
+  if ($('offBox').dataset.off === '1') return;   // this browser can't run the offline helper
   const ok = have >= total;
   $('offBox').hidden = false;
   $('offBox').classList.toggle('ok', ok);
