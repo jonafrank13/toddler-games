@@ -40,7 +40,7 @@ Plain HTML, CSS and JavaScript with no build step.
 | `sw.js` | Service worker that keeps everything on the device |
 | `img/` | Picture files (Noto Emoji, Apache 2.0) |
 
-When you change files, bump `CACHE` in both `sw.js` and `app.js` (for example `tf-v2`) so devices pick up the new version.
+When you change files, bump `CACHE` in both `sw.js` and `app.js` (for example `tf-v4`). Devices download the new version in the background and switch to it the next time they show the home screen.
 
 ## Credits
 Pictures: Noto Emoji by Google (Apache License 2.0). Font: Fredoka (SIL Open Font License). See `LICENSES.md`.

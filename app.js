@@ -2,7 +2,7 @@
 {
 const D = window.TF_DATA;
 const SHELL = self.TF_SHELL || [], ASSETS = self.TF_ASSETS || [], ABYTES = self.TF_ASSET_BYTES || 0;
-const CACHE = 'tf-v2';                      // keep in step with sw.js
+const CACHE = 'tf-v3';                      // keep in step with sw.js
 const KEY = 'tinyflyers.v1';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -421,7 +421,7 @@ function show(v, speak) {
   if (synth) synth.cancel();
   $('home').hidden = v !== 'home';
   $('game').hidden = v === 'home';
-  if (v === 'home') { offlineCheck(); return; }
+  if (v === 'home') { if (updated) { location.reload(); return; } offlineCheck(); return; }
   const g = GAMES[v];
   $('gTitle').textContent = g.t;
   for (const k in GAMES) $(GAMES[k].m).hidden = k !== v;
@@ -605,7 +605,11 @@ $('instB').addEventListener('click', async () => {
 });
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (isIOS && !standalone) $('iosTip').hidden = false;
+let updated = false;
 if (swOK) {
+  // When a new version has been saved, reload on the home screen (never in the middle of a game).
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || updated) return; updated = true; if (view === 'home') location.reload(); });
   navigator.serviceWorker.register('sw.js').then(() => offlineCheck()).catch(() => { $('offBox').dataset.off = '1'; $('offBox').hidden = true; });
 }
 
