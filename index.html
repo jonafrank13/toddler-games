@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tiny Flyers</title>
-<meta name="claude:search" content="Tiny Flyers is a set of nine offline toddler games for travel: talking picture cards, shadow match, find it (listening), memory pairs, odd one out, count with me, a little lane racer, colouring with ten colours, and trace-and-colour drawing. Bright sky-blue home screen with illustrated game tiles, a download-for-offline button and grown-up settings behind a press-and-hold button. Installable as an app on phones, iPads and computers; like first-words flash cards, matching puzzles and a counting game.">
-<meta name="description" content="Nine offline toddler games for travel: picture cards, shadow match, find it, memory pairs, odd one out, counting, a little racer, colouring and tracing. No ads, no tracking, works on phones, iPads and computers.">
+<meta name="claude:search" content="Tiny Flyers is a set of nineteen offline toddler and early-school games for travel: picture cards, find it, baby phone, shadow match, odd one out, memory pairs, counting, patterns, number fun, jigsaw, maze, block puzzle, colouring, trace and colour, a little racer, cooking, make-up and dress-up, good or not good manners, and my day routines. Sky-blue home screen in sections, voice in English, Hindi or Tamil, levels up to 2nd standard, works offline and installs as an app.">
+<meta name="description" content="Nineteen offline games for toddlers and young children: words, puzzles, patterns, maths, mazes, colouring, tracing, pretend play and good habits, with English, Hindi and Tamil voice. No ads, no tracking.">
 <meta name="theme-color" content="#5ec8f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -111,35 +111,62 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
   </header>
   <p class="lede">Little games for little travellers. No Wi‑Fi needed once they’re saved.</p>
   <div class="hb">
+    <section class="sec"><h2>Words and talking</h2>
     <div class="games">
       <button class="tile" data-go="cards">
         <span class="tart cards" aria-hidden="true"><i></i><i></i><i><img src="img/1f436.svg" alt="" draggable="false"></i></span>
         <span class="tk">Words</span><span class="tn">Picture cards</span><span class="td">Look, say it, tap to hear it</span>
       </button>
-      <button class="tile" data-go="shadows">
-        <span class="tart shad" aria-hidden="true"><i class="sil"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f986.svg" alt="" draggable="false"></i></span>
-        <span class="tk">Shapes</span><span class="tn">Shadow match</span><span class="td">Who is hiding in the shadow?</span>
-      </button>
       <button class="tile" data-go="find">
         <span class="tart row find" aria-hidden="true"><i><img src="img/1f42e.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f437.svg" alt="" draggable="false"></i></span>
         <span class="tk">Listening</span><span class="tn">Find it</span><span class="td">“Where is the duck?”</span>
       </button>
-      <button class="tile" data-go="pairs">
-        <span class="tart row pairs" aria-hidden="true"><i class="bk"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="bk"></i></span>
-        <span class="tk">Memory</span><span class="tn">Memory pairs</span><span class="td">Flip the cards, find two the same</span>
+      <button class="tile" data-go="phone">
+        <span class="tart row phn" aria-hidden="true"><i><img src="img/1f475.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f4de.svg" alt="" draggable="false"></i><i><img src="img/1f9f8.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Talking</span><span class="tn">Baby phone</span><span class="td">Dial and chat with Grandma, Teddy and more</span>
+      </button>
+    </div></section>
+    <section class="sec"><h2>Thinking games</h2>
+    <div class="games">
+      <button class="tile" data-go="shadows">
+        <span class="tart shad" aria-hidden="true"><i class="sil"><img src="img/1f986.svg" alt="" draggable="false"></i><i><img src="img/1f986.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Shapes</span><span class="tn">Shadow match</span><span class="td">Who is hiding in the shadow?</span>
       </button>
       <button class="tile" data-go="odd">
         <span class="tart row odd" aria-hidden="true"><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f34c.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i></span>
         <span class="tk">Spotting</span><span class="tn">Odd one out</span><span class="td">Which one is different?</span>
       </button>
+      <button class="tile" data-go="pairs">
+        <span class="tart row pairs" aria-hidden="true"><i class="bk"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="bk"></i></span>
+        <span class="tk">Memory</span><span class="tn">Memory pairs</span><span class="td">Flip the cards, find two the same</span>
+      </button>
       <button class="tile" data-go="count">
         <span class="tart row count" aria-hidden="true"><i data-n="1"><img src="img/1f986.svg" alt="" draggable="false"></i><i data-n="2"><img src="img/1f986.svg" alt="" draggable="false"></i><i data-n="3"><img src="img/1f986.svg" alt="" draggable="false"></i></span>
         <span class="tk">Numbers</span><span class="tn">Count with me</span><span class="td">Tap each one: one, two, three!</span>
       </button>
-      <button class="tile" data-go="race">
-        <span class="tart race" aria-hidden="true"><i class="rd"></i><img class="rc" src="img/1f3ce.svg" alt="" draggable="false"><img class="fl" src="img/1f3c1.svg" alt="" draggable="false"></span>
-        <span class="tk">Hand and eye</span><span class="tn">Little racer</span><span class="td">Tap a lane, catch the stars</span>
+      <button class="tile" data-go="patterns">
+        <span class="tart row four patt" aria-hidden="true"><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i><img src="img/1f34c.svg" alt="" draggable="false"></i><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="hit"><img src="img/2753.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Thinking</span><span class="tn">Patterns</span><span class="td">What comes next?</span>
       </button>
+      <button class="tile" data-go="numbers">
+        <span class="tart row numf" aria-hidden="true"><i><b class="tx">2</b></i><i class="hit"><b class="tx">+</b></i><i><b class="tx">3</b></i></span>
+        <span class="tk">Maths</span><span class="tn">Number fun</span><span class="td">Count, compare, add and take away</span>
+      </button>
+      <button class="tile" data-go="jigsaw">
+        <span class="tart row jig" aria-hidden="true"><i><img src="img/1f9e9.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f431.svg" alt="" draggable="false"></i><i><img src="img/1f9e9.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Puzzles</span><span class="tn">Jigsaw</span><span class="td">Put the picture back together</span>
+      </button>
+      <button class="tile" data-go="maze">
+        <span class="tart row maz" aria-hidden="true"><i><img src="img/1f42d.svg" alt="" draggable="false"></i><i><svg viewBox="0 0 30 30" style="width:70%"><path d="M4 4H26V26H4Z M4 13H18 M12 4V9 M18 13V26 M12 18V26" fill="none" stroke="#23203a" stroke-width="2.6" stroke-linecap="round"/></svg></i><i><img src="img/1f9c0.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Planning</span><span class="tn">Maze</span><span class="td">Find the way with your finger</span>
+      </button>
+      <button class="tile" data-go="blocks">
+        <span class="tart blk" aria-hidden="true"><span class="bks"><b style="background:#e53935"></b><b style="background:#e53935"></b><b style="background:#1e88e5"></b><b style="background:#1e88e5"></b><b style="background:#fdd835"></b><b style="background:#43a047"></b><b style="background:#43a047"></b><b style="background:#1e88e5"></b></span></span>
+        <span class="tk">Shapes and space</span><span class="tn">Block puzzle</span><span class="td">Fill the box with the blocks</span>
+      </button>
+    </div></section>
+    <section class="sec"><h2>Make and play</h2>
+    <div class="games">
       <button class="tile" data-go="colour">
         <span class="tart paint" aria-hidden="true"><svg viewBox="0 0 300 220"><g stroke="#23203a" stroke-width="7" stroke-linejoin="round"><path d="M70 110 H230 V205 H70 Z" fill="#fdd835"/><path d="M48 118 L150 38 L252 118 Z" fill="#e53935"/><path d="M130 205 V152 H170 V205 Z" fill="#fff"/><path d="M88 130 H118 V160 H88 Z" fill="#1e88e5"/><path d="M182 130 H212 V160 H182 Z" fill="#fff"/></g></svg><span class="sws"><b style="--sw:#e53935"></b><b style="--sw:#fb8c00"></b><b style="--sw:#fdd835"></b><b style="--sw:#43a047"></b><b style="--sw:#1e88e5"></b><b style="--sw:#8e24aa"></b></span></span>
         <span class="tk">Colours</span><span class="tn">Colouring</span><span class="td">Pick a colour, tap to paint</span>
@@ -148,7 +175,30 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
         <span class="tart trace" aria-hidden="true"><svg viewBox="0 0 300 260"><path d="M150 236 C 70 180 34 134 44 88 C 54 44 118 34 150 84 C 182 34 246 44 256 88 C 266 134 230 180 150 236 Z" fill="none" stroke="#23203a" stroke-opacity=".45" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 22"/><path d="M150 236 C 70 180 34 134 44 88 C 54 44 118 34 150 84" fill="none" stroke="#23203a" stroke-width="12" stroke-linecap="round"/></svg><img class="pen" src="img/270f.svg" alt="" draggable="false"></span>
         <span class="tk">Drawing</span><span class="tn">Trace and colour</span><span class="td">Follow the dots, then colour it</span>
       </button>
-    </div>
+      <button class="tile" data-go="race">
+        <span class="tart race" aria-hidden="true"><i class="rd"></i><img class="rc" src="img/1f3ce.svg" alt="" draggable="false"><img class="fl" src="img/1f3c1.svg" alt="" draggable="false"></span>
+        <span class="tk">Hand and eye</span><span class="tn">Little racer</span><span class="td">Tap a lane, catch the stars</span>
+      </button>
+      <button class="tile" data-go="cook">
+        <span class="tart row cook" aria-hidden="true"><i><img src="img/1f373.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f355.svg" alt="" draggable="false"></i><i><img src="img/1f955.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Pretend play</span><span class="tn">Cooking</span><span class="td">Pick, stir, cook and eat</span>
+      </button>
+      <button class="tile" data-go="makeup">
+        <span class="tart row mup" aria-hidden="true"><i><img src="img/1f484.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f451.svg" alt="" draggable="false"></i><i><img src="img/1f380.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Pretend play</span><span class="tn">Make-up and dress-up</span><span class="td">Lipstick, hats, stickers and more</span>
+      </button>
+    </div></section>
+    <section class="sec"><h2>Good habits</h2>
+    <div class="games">
+      <button class="tile" data-go="good">
+        <span class="tart row gd" aria-hidden="true"><i class="hit"><img src="img/1f44d.svg" alt="" draggable="false"></i><i><img src="img/1f60a.svg" alt="" draggable="false"></i><i><img src="img/1f44e.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Manners</span><span class="tn">Good or not good</span><span class="td">Kindness, sharing and good habits</span>
+      </button>
+      <button class="tile" data-go="day">
+        <span class="tart row myd" aria-hidden="true"><i><img src="img/1f305.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f35b.svg" alt="" draggable="false"></i><i><img src="img/1f6cf.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Routine</span><span class="tn">My day</span><span class="td">Eat on time, sleep on time</span>
+      </button>
+    </div></section>
     <div class="ready" id="offBox" hidden>
       <div><b id="offT">Get ready for the plane</b><span class="rs" id="offS">Save the games on this device so they work with no internet.</span></div>
       <div class="acts">
@@ -160,6 +210,7 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
       <p class="tip" id="iosTip" hidden>On iPhone or iPad: open this page in Safari, tap Share, then “Add to Home Screen”.</p>
     </div>
     <p class="foot">No ads, no sign-up, no tracking. Nothing leaves this device.</p>
+    <p class="made">Made by <a href="https://jonafrank13.github.io/" target="_blank" rel="noopener">Jona</a> · 2026</p>
   </div>
 </section>
 
@@ -395,7 +446,7 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 }
 @media (min-aspect-ratio:5/4) and (min-height:541px){#shadowM{grid-template-rows:none;grid-template-columns:minmax(0,45fr) minmax(0,55fr);padding-inline:max(32px,4vw)}}
 </style>
-  <footer class="gf">
+  <footer class="gf" id="gf">
     <button class="rb" id="backB" aria-label="Previous picture">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
@@ -460,10 +511,17 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
     <h3>Picture sets</h3>
     <div class="chips" id="sets"></div>
     <p class="note">Shadow match and Count with me skip Colours, since every colour has the same shadow.</p>
+    <h3>Voice language</h3>
+    <div class="langs" role="radiogroup" aria-label="Voice language">
+      <label class="tg"><input type="radio" name="lang" value="en"><span>English</span></label><span class="vs" id="vs_en"></span>
+      <label class="tg"><input type="radio" name="lang" value="hi"><span>हिन्दी · Hindi</span></label><span class="vs" id="vs_hi"></span>
+      <label class="tg"><input type="radio" name="lang" value="ta"><span>தமிழ் · Tamil</span></label><span class="vs" id="vs_ta"></span>
+    </div>
+    <p class="tip2">Hindi and Tamil use your device’s own voices. If a language says “online only” or “not on this device”, add an offline voice: on Android, Settings → Accessibility → Text-to-speech output → engine settings → Install voice data; on iPhone or iPad, Settings → Accessibility → Spoken Content → Voices (if that language is listed). Then press Test voice with aeroplane mode on. Picture-card words show in the chosen language even without a voice.</p>
     <h3>Talking</h3>
     <label class="tg"><input type="checkbox" id="askT"><span>Ask a question on each new picture</span></label>
     <label class="tg"><input type="checkbox" id="sfxT"><span>Chimes and pops</span></label>
-    <div class="row" id="voiceRow"><label for="voiceS">Voice</label><select id="voiceS"><option value="">Automatic (works offline)</option></select></div>
+    <div class="row" id="voiceRow"><label for="voiceS" id="voiceLbl">Voice</label><select id="voiceS"><option value="">Automatic (works offline)</option></select></div>
     <div class="row" id="rateRow"><span>Speed</span>
       <div class="seg" role="radiogroup" aria-label="Speed">
         <label><input type="radio" name="rate" id="rateSlow" value="0.65"><span>Slow</span></label>
@@ -500,15 +558,24 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
       <label><input type="radio" name="cmax" value="5"><span>5</span></label>
       <label><input type="radio" name="cmax" value="10"><span>10</span></label>
     </div>
+    <div id="setExtra"></div>
+    <h3>Remembering</h3>
+    <p class="note">The games remember which pictures and questions your child has already seen on this device, and show new ones first.</p>
+    <button class="pill alt sm" id="freshB">Show everything again from the start</button>
     <button class="pill" id="doneB">Done</button>
     <p class="small">Stars and settings are kept only on this device. Pictures: <a href="https://github.com/googlefonts/noto-emoji">Noto Emoji</a> by Google, Apache License 2.0. Font: Fredoka, SIL Open Font License.</p>
   </div>
 </div>
 <div id="toast" role="status" hidden></div>
 
+<link rel="stylesheet" href="more.css">
 <script src="data.js"></script>
+<script src="lang.js"></script>
+<script src="drawings.js"></script>
 <script src="assets.js"></script>
 <script src="app.js"></script>
 <script src="play.js"></script>
+<script src="brain.js"></script>
+<script src="life.js"></script>
 </body>
 </html>
