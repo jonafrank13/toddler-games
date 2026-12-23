@@ -1,6 +1,6 @@
 /* Tiny Flyers service worker: keeps the whole game on the device so it works in aeroplane mode.
    Bump CACHE (here and in app.js) whenever you publish changes. */
-const CACHE = 'tf-v5';
+const CACHE = 'tf-v6';
 importScripts('assets.js');
 const FILES = [...self.TF_SHELL, ...self.TF_ASSETS];
 

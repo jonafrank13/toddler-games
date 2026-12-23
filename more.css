@@ -8,8 +8,8 @@
 .made{text-align:center;font-size:15px;margin:2px 0 8px;opacity:.9}
 .made a{color:inherit;font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
 .tart .tx{font-style:normal;font-weight:700;font-size:clamp(22px,3vw,36px);color:#23203a}
-.tart.patt{background:#86b6ff}.tart.numf{background:#ffd23f}.tart.jig{background:#b69cff}.tart.maz{background:#7fe0b0}.tart.blk{background:#ff9f45}
-.tart.phn{background:#5ec8f2}.tart.cook{background:#ff7a6b}.tart.mup{background:#ff8fb8}.tart.gd{background:#7fe0b0}.tart.myd{background:#ffd23f}
+.tart.patt{background:#4f8bff}.tart.numf{background:#ffc800}.tart.jig{background:#9b6bff}.tart.maz{background:#2ee59d}.tart.blk{background:#ff8a1f}
+.tart.phn{background:#1ab4ff}.tart.cook{background:#ff5a4e}.tart.mup{background:#ff5fa2}.tart.gd{background:#2ee59d}.tart.myd{background:#ffc800}
 .tart.blk .bks{position:absolute;inset:18% 24%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .tart.blk .bks b{border-radius:4px;border:3px solid #23203a}
 .tart.maz svg{position:absolute;inset:10% 22%;width:56%;height:80%}
@@ -67,7 +67,7 @@
 .mboard svg{width:100%;height:100%;display:block}
 .mbg{fill:var(--card)}.medge{fill:none;stroke:#23203a;stroke-width:.1}
 .mwall{fill:none;stroke:#23203a;stroke-width:.12;stroke-linecap:round}
-.mpath{fill:none;stroke:#ff7a6b;stroke-width:.34;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.mpath{fill:none;stroke:#ff5a4e;stroke-width:.34;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .mtok{position:absolute;width:calc(100% / var(--n));height:calc(100% / var(--n));display:grid;place-items:center;pointer-events:none;transition:left .12s,top .12s}
 .mtok img,.mtok .emo{width:78%;font-size:calc(70cqmin / var(--n))}
 
@@ -88,7 +88,7 @@
 .nopt.hit{box-shadow:0 0 0 6px #2ec27e,0 6px 0 var(--shade)}
 
 /* baby phone */
-.toyph{width:min(360px,94vw);background:linear-gradient(#ff7a6b,#e85b4b);border-radius:44px;padding:18px 18px 22px;box-shadow:0 10px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.35);display:grid;gap:14px}
+.toyph{width:min(360px,94vw);background:linear-gradient(#ff5a4e,#e85b4b);border-radius:44px;padding:18px 18px 22px;box-shadow:0 10px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.35);display:grid;gap:14px}
 .pscr{background:#d9fbe9;border-radius:24px;min-height:clamp(96px,18vh,150px);display:grid;place-items:center;border:5px solid #23203a;padding:10px;text-align:center;color:#23203a}
 .pnum{font-size:clamp(28px,8vw,40px);font-weight:700;letter-spacing:.06em;min-height:1.2em;word-break:break-all}
 .pcall{display:grid;justify-items:center;gap:4px}
@@ -137,7 +137,7 @@
 .mutools{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px}
 .mut{flex:none;width:56px;height:56px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--shade);display:grid;place-items:center}
 .mut img{width:66%}.mut[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
-.mut.done{background:#2ec27e}.mut.wash{background:#b5ebff}
+.mut.done{background:#2ec27e}.mut.wash{background:#8ee2ff}
 .muopts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:56px}
 .muopts .sw{width:52px;min-width:0}
 .muo{width:56px;height:56px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--shade);display:grid;place-items:center}
@@ -199,3 +199,38 @@
 #muM>.mu,#cookM>.ck{height:100%;min-height:0;justify-self:center;overflow:hidden}
 .muface{min-height:120px}
 @media (orientation:landscape) and (max-height:600px){.mutools{flex-wrap:wrap;justify-content:center;overflow:visible;gap:6px}.mut{width:46px;height:46px;border-radius:14px}.muo{width:46px;height:46px}.muopts .sw{width:44px}}
+
+/* no accidental zooming or pull-to-refresh */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+html.nozoom,html.nozoom body{touch-action:pan-x pan-y}
+
+/* volume and grown-up unlock */
+.volrow{align-items:center;gap:12px;flex-wrap:nowrap}
+.volrow input[type=range]{flex:1;min-width:0;height:44px;accent-color:#7c3aed}
+.volrow b{min-width:3.2em;text-align:right;font-size:18px}
+.loudbox{background:var(--soft);border-radius:16px;padding:12px;margin-top:8px}
+.loudbox label{display:block;font-weight:700;margin-bottom:8px}
+.loudbox .row{gap:10px;flex-wrap:nowrap}
+.loudbox input{flex:1;min-width:0;font:inherit;font-size:20px;min-height:48px;border-radius:12px;border:2px solid var(--ink);padding:0 12px;background:var(--card);color:var(--ink)}
+.loudbox .pill.sm{margin:0}
+
+/* leave confirmation: the hold button fills up while held */
+.ov.leave{background:rgba(124,58,237,.92)}
+.holdfill{background-image:linear-gradient(90deg,rgba(124,58,237,.35) 0 0);background-repeat:no-repeat;background-size:0 100%}
+.holdfill.hold{background-size:100% 100%;transition:background-size .8s linear}
+
+/* Hungry hole */
+.tart.hlt{background:#7c3aed}
+.hl-mini{display:block;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#000 55%,#3b1a8a);box-shadow:0 0 0 4px #a855f7}
+#holeM{grid-template-rows:auto minmax(0,1fr);place-items:stretch;gap:10px}
+.hlbar{display:flex;align-items:center;gap:12px;justify-self:center;width:min(560px,100%);background:var(--card);border-radius:999px;padding:8px 16px;box-shadow:0 5px 0 var(--shade)}
+.hlprog{flex:1;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.hlprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a855f7,#ff5fa2);border-radius:7px;transition:width .3s}
+.hlbar b{font-size:18px;min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+.hlfield{position:relative;min-height:0;border-radius:24px;overflow:hidden;touch-action:none;box-shadow:0 8px 0 var(--shade);cursor:grab}
+.hlfield canvas{display:block;width:100%;height:100%}
+.hlhint{position:absolute;left:50%;top:60%;width:clamp(48px,10vmin,80px);pointer-events:none;animation:hlswipe 1.8s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.hlhint img{width:100%}
+@keyframes hlswipe{0%,100%{transform:translate(-90%,0)}50%{transform:translate(-10%,-24%)}}
+@media (prefers-reduced-motion:reduce){.hlhint{animation:none}}

@@ -2,11 +2,11 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>Tiny Flyers</title>
-<meta name="claude:search" content="Tiny Flyers is a set of nineteen offline toddler and early-school games for travel: picture cards, find it, baby phone, shadow match, odd one out, memory pairs, counting, patterns, number fun, jigsaw, maze, block puzzle, colouring, trace and colour, a little racer, cooking, make-up and dress-up, good or not good manners, and my day routines. Sky-blue home screen in sections, voice in English, Hindi or Tamil, levels up to 2nd standard, works offline and installs as an app.">
-<meta name="description" content="Nineteen offline games for toddlers and young children: words, puzzles, patterns, maths, mazes, colouring, tracing, pretend play and good habits, with English, Hindi and Tamil voice. No ads, no tracking.">
-<meta name="theme-color" content="#5ec8f2">
+<meta name="claude:search" content="Tiny Flyers is a set of twenty offline toddler and early-school games for travel: picture cards, find it, baby phone, shadow match, odd one out, memory pairs, counting, patterns, number fun, jigsaw, maze, block puzzle, colouring, trace and colour, a little racer, hungry hole (swallow things and grow), cooking, make-up and dress-up, good or not good manners, and my day routines. Sky-blue home screen in sections, voice in English, Hindi or Tamil, levels up to 2nd standard, works offline and installs as an app.">
+<meta name="description" content="Twenty offline games for toddlers and young children: words, puzzles, patterns, maths, mazes, colouring, tracing, pretend play and good habits, with English, Hinglish and Tanglish voice. No ads, no tracking.">
+<meta name="theme-color" content="#1ab4ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,9 +17,9 @@
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
-:root{color-scheme:light dark;--ink:light-dark(#23203a,#f7f3ff);--card:light-dark(#fff,#272443);--soft:light-dark(#f2eef9,#36325a);--btn:light-dark(#23203a,#fff);--btnink:light-dark(#fff,#23203a);--shade:light-dark(rgba(35,32,58,.2),rgba(0,0,0,.45));--dot:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.06));--sky:light-dark(#5ec8f2,#0f2b4f);--sky2:light-dark(#b5ebff,#1d4677);--sil:light-dark(#ebe5f7,#d6cdee);--c:#ffd23f;--d:#4a3a08}
+:root{color-scheme:light dark;--ink:light-dark(#23203a,#f7f3ff);--card:light-dark(#fff,#272443);--soft:light-dark(#f2eef9,#36325a);--btn:light-dark(#23203a,#fff);--btnink:light-dark(#fff,#23203a);--shade:light-dark(rgba(35,32,58,.2),rgba(0,0,0,.45));--dot:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.06));--sky:light-dark(#1ab4ff,#0f2b4f);--sky2:light-dark(#8ee2ff,#1d4677);--sil:light-dark(#ebe5f7,#d6cdee);--c:#ffc800;--d:#4a3a08}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@supports not (color:light-dark(#000,#fff)){:root{--ink:#23203a;--card:#fff;--soft:#f2eef9;--btn:#23203a;--btnink:#fff;--shade:rgba(35,32,58,.2);--dot:rgba(255,255,255,.3);--sky:#5ec8f2;--sky2:#b5ebff;--sil:#ebe5f7}#game{background-color:var(--c)!important}}
+@supports not (color:light-dark(#000,#fff)){:root{--ink:#23203a;--card:#fff;--soft:#f2eef9;--btn:#23203a;--btnink:#fff;--shade:rgba(35,32,58,.2);--dot:rgba(255,255,255,.3);--sky:#1ab4ff;--sky2:#8ee2ff;--sil:#ebe5f7}#game{background-color:var(--c)!important}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -54,7 +54,7 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 .tile{background:var(--card);border-radius:clamp(22px,3vw,32px);box-shadow:0 8px 0 var(--shade);padding:clamp(10px,1.6vw,16px) clamp(10px,1.6vw,16px) clamp(14px,2vw,20px);display:grid;grid-template-rows:auto auto auto auto;justify-items:center;align-content:start;text-align:center;gap:4px;transition:transform .15s}
 .tile:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shade)}
 .tart{width:100%;height:clamp(104px,min(24vw,19vh),220px);position:relative;display:block;border-radius:clamp(16px,2vw,22px);margin-bottom:8px;overflow:hidden}
-.tart.cards{background:#ffd23f}.tart.shad{background:#b69cff}
+.tart.cards{background:#ffc800}.tart.shad{background:#9b6bff}
 .tart{--w:clamp(60px,min(13vw,11vh),118px)}
 .tart i{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:4/5;margin:calc(var(--w)*-.625) 0 0 calc(var(--w)*-.5);background:#fff;border-radius:18%;box-shadow:0 5px 0 rgba(35,32,58,.18);display:grid;place-items:center}
 .tart.cards i:nth-child(1){transform:rotate(-14deg) translateX(-34%)}.tart.cards i:nth-child(2){transform:rotate(12deg) translateX(34%)}
@@ -63,7 +63,7 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 .tart.shad i:nth-child(1){transform:translateX(-62%);background:#ebe5f7}.tart.shad i:nth-child(2){transform:translateX(62%) rotate(6deg)}
 .tart.shad i img{width:70%}
 .sil img,.sil svg,.sil .emo{filter:brightness(0);opacity:.78}
-.tart.find{background:#ff9f45}.tart.pairs{background:#7fe0b0}.tart.odd{background:#ff8fb8}.tart.count{background:#ff7a6b}
+.tart.find{background:#ff8a1f}.tart.pairs{background:#2ee59d}.tart.odd{background:#ff5fa2}.tart.count{background:#ff5a4e}
 .tart.row{display:flex;align-items:center;justify-content:center;gap:5%}
 .tart.row i{position:relative;left:auto;top:auto;margin:0;width:27%;aspect-ratio:1;border-radius:50%;flex:none}
 .tart.row i img{width:72%}
@@ -73,14 +73,14 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 .bk,.face.back{background:#23203a radial-gradient(circle at 30% 25%,#6a5ae0,transparent 60%),#23203a}
 .tart .bk{background-image:radial-gradient(circle,#fff 0 9%,transparent 10%);background-size:50% 40%;background-color:#5b4bd6}
 .tart.count i::after{content:attr(data-n);position:absolute;top:-10%;right:-10%;width:40%;aspect-ratio:1;border-radius:50%;background:#23203a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:clamp(12px,1.6vw,18px)}
-.tart.race{background:linear-gradient(#b5ebff 0 34%,#6fcf6f 34% 44%,#5b5d66 44% 86%,#6fcf6f 86%)}
+.tart.race{background:linear-gradient(#8ee2ff 0 34%,#3fd45b 34% 44%,#5b5d66 44% 86%,#3fd45b 86%)}
 .tart.race i.rd{display:block;position:absolute;left:0;right:0;top:64%;width:auto;height:5px;margin:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px)}
 .tart.race .rc{position:absolute;left:8%;top:22%;height:74%;width:auto;max-width:none;transform:scaleX(-1)}
 .tart.race .fl{position:absolute;right:8%;top:3%;height:42%;width:auto}
-.tart.paint{background:#fff6d8;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:8px}
+.tart.paint{background:#fff0a8;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:8px}
 .tart.paint svg{height:100%;max-width:90%}
 .sws{display:flex;gap:6px;padding-top:4px}.sws b{width:clamp(12px,2vw,20px);aspect-ratio:1;border-radius:50%;background:var(--sw);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.tart.trace{background:#d7f2ff;display:grid;place-items:center}
+.tart.trace{background:#a8e4ff;display:grid;place-items:center}
 .tart.trace svg{height:86%}
 .tart.trace .pen{position:absolute;left:50%;top:30%;width:20%;transform:translate(-92%,-92%)}
 .tk{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft)}
@@ -178,6 +178,10 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
       <button class="tile" data-go="race">
         <span class="tart race" aria-hidden="true"><i class="rd"></i><img class="rc" src="img/1f3ce.svg" alt="" draggable="false"><img class="fl" src="img/1f3c1.svg" alt="" draggable="false"></span>
         <span class="tk">Hand and eye</span><span class="tn">Little racer</span><span class="td">Tap a lane, catch the stars</span>
+      </button>
+      <button class="tile" data-go="hole">
+        <span class="tart row hlt" aria-hidden="true"><i><img src="img/1f34e.svg" alt="" draggable="false"></i><i class="hit"><b class="hl-mini"></b></i><i><img src="img/1f697.svg" alt="" draggable="false"></i></span>
+        <span class="tk">Action</span><span class="tn">Hungry hole</span><span class="td">Swallow things and grow bigger</span>
       </button>
       <button class="tile" data-go="cook">
         <span class="tart row cook" aria-hidden="true"><i><img src="img/1f373.svg" alt="" draggable="false"></i><i class="hit"><img src="img/1f355.svg" alt="" draggable="false"></i><i><img src="img/1f955.svg" alt="" draggable="false"></i></span>
@@ -356,8 +360,8 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 <style>
 .rm{padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:grid;min-height:0}
 .track{position:relative;overflow:hidden;border-radius:24px;width:100%;max-width:1100px;margin:0 auto;display:grid;grid-template-rows:16% 13% minmax(0,1fr) 8%;touch-action:none;box-shadow:0 8px 0 var(--shade);--car:70px;cursor:pointer}
-.sky{background:linear-gradient(#7fd3f7,#b5ebff);position:relative;overflow:hidden}
-.trees{background:linear-gradient(#b5ebff 0 45%,#6fcf6f 45%);position:relative;overflow:hidden}
+.sky{background:linear-gradient(#4cc9ff,#8ee2ff);position:relative;overflow:hidden}
+.trees{background:linear-gradient(#8ee2ff 0 45%,#3fd45b 45%);position:relative;overflow:hidden}
 .prl{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;will-change:transform}
 .trees .prl{align-items:flex-end;bottom:-4px}
 .prl img{flex:none;width:var(--tree);margin-right:var(--tgap)}
@@ -466,7 +470,7 @@ h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1.05;font-weight:700}
 .p{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;animation:burst .95s cubic-bezier(.12,.8,.3,1) forwards}
 .p.s{width:26px;height:26px;margin:-13px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.5);opacity:0}}
-#cheer{position:fixed;left:50%;top:max(92px,17vh);z-index:16;pointer-events:none;font-weight:700;font-size:clamp(40px,9vw,84px);line-height:1;color:#ffd23f;-webkit-text-stroke:4px #23203a;paint-order:stroke fill;text-shadow:0 6px 0 #23203a;white-space:nowrap;transform:translateX(-50%)}
+#cheer{position:fixed;left:50%;top:max(92px,17vh);z-index:16;pointer-events:none;font-weight:700;font-size:clamp(40px,9vw,84px);line-height:1;color:#ffc800;-webkit-text-stroke:4px #23203a;paint-order:stroke fill;text-shadow:0 6px 0 #23203a;white-space:nowrap;transform:translateX(-50%)}
 #cheer.show{animation:cheer 1.5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes cheer{0%{transform:translateX(-50%) scale(.3) rotate(-8deg);opacity:0}20%{transform:translateX(-50%) scale(1.12) rotate(3deg);opacity:1}35%{transform:translateX(-50%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translateX(-50%) translateY(-24px);opacity:0}}
 .cf{position:absolute;top:-30px;width:11px;height:16px;border-radius:3px;animation:fall var(--t) cubic-bezier(.3,.6,.6,1) var(--dl) both}
@@ -502,6 +506,11 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
 .small a{color:inherit}
 #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--btn);color:var(--btnink);padding:12px 22px;border-radius:999px;font-weight:600;font-size:18px;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
+<div class="ov remind leave" id="leave" hidden role="dialog" aria-modal="true" aria-labelledby="leaveT">
+  <div class="rmbox"><span class="rmart"><img src="img/2708.svg" alt="" draggable="false"></span><h2 id="leaveT">Leaving already?</h2><p>There are lots more games to play!</p>
+    <button class="pill" id="stayB">Keep playing</button>
+    <button class="pill alt holdfill" id="leaveB">Grown-ups: press and hold to leave</button></div>
+</div>
 <div class="ov" id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="sheet">
     <div class="sh">
@@ -514,13 +523,19 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
     <h3>Voice language</h3>
     <div class="langs" role="radiogroup" aria-label="Voice language">
       <label class="tg"><input type="radio" name="lang" value="en"><span>English</span></label><span class="vs" id="vs_en"></span>
-      <label class="tg"><input type="radio" name="lang" value="hi"><span>हिन्दी · Hindi</span></label><span class="vs" id="vs_hi"></span>
-      <label class="tg"><input type="radio" name="lang" value="ta"><span>தமிழ் · Tamil</span></label><span class="vs" id="vs_ta"></span>
+      <label class="tg"><input type="radio" name="lang" value="hi"><span>Hinglish · Hindi + English</span></label><span class="vs" id="vs_hi"></span>
+      <label class="tg"><input type="radio" name="lang" value="ta"><span>Tanglish · Tamil + English</span></label><span class="vs" id="vs_ta"></span>
     </div>
-    <p class="tip2">Hindi and Tamil use your device’s own voices. If a language says “online only” or “not on this device”, add an offline voice: on Android, Settings → Accessibility → Text-to-speech output → engine settings → Install voice data; on iPhone or iPad, Settings → Accessibility → Spoken Content → Voices (if that language is listed). Then press Test voice with aeroplane mode on. Picture-card words show in the chosen language even without a voice.</p>
+    <p class="tip2">Hinglish and Tanglish are written in English letters, the way families mix them at home, and sound best with an Indian English voice. To add one that also works offline: on Android, Settings → Accessibility → Text-to-speech output → engine settings → Install voice data → English (India); on iPhone or iPad, Settings → Accessibility → Spoken Content → Voices → English → India. Then press Test voice with aeroplane mode on.</p>
     <h3>Talking</h3>
     <label class="tg"><input type="checkbox" id="askT"><span>Ask a question on each new picture</span></label>
     <label class="tg"><input type="checkbox" id="sfxT"><span>Chimes and pops</span></label>
+    <div class="row volrow"><label for="volR">Volume</label><input type="range" id="volR" min="10" max="70" step="10" value="60"><b id="volN">60%</b></div>
+    <p class="note" id="volNote">Capped at 70% to protect little ears.</p>
+    <button class="pill alt sm" id="loudB">Allow louder than 70% (grown-ups)</button>
+    <div id="loudBox" class="loudbox" hidden><label for="loudA" id="loudQ">Grown-ups: what is 7 × 8?</label>
+      <div class="row"><input id="loudA" type="text" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="pill sm" id="loudOk">Unlock</button></div></div>
+    <p class="tip2">This limits the games’ own sound. The phone’s volume buttons still change the whole phone. To lock those too: on iPhone or iPad, Guided Access can switch off the volume buttons (Settings → Accessibility → Guided Access), and Settings → Sounds &amp; Haptics → Headphone Safety → Reduce Loud Audio caps headphones. Many Android phones have a limiter too, for example Samsung’s Media volume limiter under Sounds and vibration → Volume.</p>
     <div class="row" id="voiceRow"><label for="voiceS" id="voiceLbl">Voice</label><select id="voiceS"><option value="">Automatic (works offline)</option></select></div>
     <div class="row" id="rateRow"><span>Speed</span>
       <div class="seg" role="radiogroup" aria-label="Speed">
@@ -559,6 +574,9 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
       <label><input type="radio" name="cmax" value="10"><span>10</span></label>
     </div>
     <div id="setExtra"></div>
+    <h3>Screen</h3>
+    <label class="tg"><input type="checkbox" id="zoomT"><span>Allow pinch to zoom (off stops little fingers zooming by mistake)</span></label>
+    <p class="tip2">To stop a child leaving the app altogether, use Guided Access on iPhone or iPad, or App pinning on Android (Settings → Security → App pinning).</p>
     <h3>Remembering</h3>
     <p class="note">The games remember which pictures and questions your child has already seen on this device, and show new ones first.</p>
     <button class="pill alt sm" id="freshB">Show everything again from the start</button>
@@ -577,5 +595,6 @@ select{flex:1;min-height:48px;font-size:16px;border-radius:14px;border:2px solid
 <script src="play.js"></script>
 <script src="brain.js"></script>
 <script src="life.js"></script>
+<script src="hole.js"></script>
 </body>
 </html>

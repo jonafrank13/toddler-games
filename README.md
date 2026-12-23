@@ -4,7 +4,7 @@
 
 Little games for toddlers and young children that work with no internet. Made for long flights and car rides.
 
-Nineteen games in four groups:
+Twenty games in four groups:
 
 ### Words and talking
 | Game | How it plays |
@@ -34,6 +34,7 @@ Nineteen games in four groups:
 | **Colouring** | 18 detailed drawings (cat, house, rocket, elephant, train, dinosaur and more) and a 10-colour palette. Tap a part to paint it. |
 | **Trace and colour** | Follow a dotted outline roughly with a finger; the rest of the picture appears, then colour it with 5 colours. |
 | **Little racer** | A 2D race on a three-lane road. Tap a lane to steer, catch stars, reach the flag. |
+| **Hungry hole** | A gentle take on Hole.io. Drag a friendly hole around a park, a party table, a farm, a town or a beach. It swallows anything smaller than itself and grows, so small things come first, then bigger ones. No timer, no losing. |
 | **Cooking** | Pick the right ingredients for a dish, stir the pot, cook it, then eat it up. 8 recipes. |
 | **Make-up and dress-up** | Lipstick, blush, eye shadow, hair colour and style, skin tone, shirts, stickers, hats and glasses. Wash it all off and start again. |
 
@@ -49,19 +50,24 @@ There are no fail screens: a wrong tap just fades that choice. Every success get
 Pictures, drawings, callers, recipes and scenes are remembered per device, so the child sees new ones first; the rest come in a fresh shuffle.
 
 ## Languages
-The voice can speak **English, Hindi (हिन्दी) or Tamil (தமிழ்)**. Picture-card words, questions and cheers are translated.
-Speech uses the voices installed on the device, so a language works offline only if the device has an offline voice for it. Settings show the state for each language on that device: *Works offline*, *Online only* or *Not on this device*.
+The voice can speak **English, Hinglish or Tanglish**: Hindi or Tamil mixed with English and written in English letters, the way many families talk at home ("Yeh kya hai?", "Idhu enna?"). Everyday words like car, bus or pizza stay in English; animals, food, colours, body parts and family words use the home language.
+Speech uses the voices installed on the device. Hinglish and Tanglish sound best with an Indian English voice, and work offline only if that voice is installed on the device. Settings show the state for each language on that device.
 
-- Android: Settings → Accessibility → Text-to-speech output → engine settings → Install voice data → Hindi or Tamil.
-- iPhone and iPad: Settings → Accessibility → Spoken Content → Voices (Hindi is available; Tamil may not be).
+- Android: Settings → Accessibility → Text-to-speech output → engine settings → Install voice data → English (India).
+- iPhone and iPad: Settings → Accessibility → Spoken Content → Voices → English → India.
 
-If no voice is available for the language, the words still show in that language and the English voice speaks.
+Without an Indian voice, an ordinary English voice reads the mixed text, which still works but sounds less natural.
+
+## Safety for little ones
+- **Volume** is capped at 70% of the app's sound. Going louder needs a grown-up to answer a times-table question in settings. The phone's own volume buttons are outside the app's control; Guided Access (iPhone, iPad) can switch them off.
+- **Leaving:** the back button or a back swipe goes from a game to the home screen, and from the home screen it asks "Leaving already?". Leaving needs a grown-up to press and hold. Closing or reloading the tab also asks first, in browsers that allow it. To lock the child into the app completely, use Guided Access on iPhone or iPad, or App pinning on Android.
+- **No accidental zoom:** pinch, double-tap and pull-to-refresh are switched off. A grown-up can turn pinch zoom back on in settings.
 
 It runs in any modern browser on phones, iPads and computers and can be installed as an app (PWA).
-Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 1.4 MB.
+Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 1.5 MB.
 
 ## Grown-up settings
-Press and hold the slider button (top right) for picture sets, voice language, voice, speed, letter style, number of choices, reminders, and "Show everything again from the start".
+Press and hold the slider button (top right) for picture sets, voice language, voice, speed, volume, letter style, number of choices, reminders, pinch zoom, and "Show everything again from the start".
 
 ## Privacy
 No ads, no accounts, no analytics. Stars, levels, settings and the list of pictures already seen are kept only in the browser on that device.
@@ -73,18 +79,19 @@ Plain HTML, CSS and JavaScript with no build step.
 | --- | --- |
 | `index.html` | Layout and styles for the home screen, the first games and settings |
 | `more.css` | Styles for the newer games and the home sections |
-| `app.js` | Shared helpers, speech and languages, cheers, seen-tracking, the first six games, settings, offline download |
+| `app.js` | Shared helpers, speech and languages, volume limit, back-button guard, zoom lock, cheers, seen-tracking, the first six games, settings, offline download |
 | `play.js` | Little racer, Colouring, and Trace and colour |
 | `brain.js` | Patterns, Number fun, Jigsaw, Maze and Block puzzle |
 | `life.js` | Baby phone, Cooking, Make-up and dress-up, Good or not good, My day, reminders |
+| `hole.js` | Hungry hole (drawn on a canvas); it loads last and starts the app |
 | `data.js` | Picture sets: emoji, word and fun line for each picture |
 | `drawings.js` | The 18 colouring and tracing drawings as SVG paths |
-| `lang.js` | Hindi and Tamil words |
+| `lang.js` | Hinglish and Tanglish words |
 | `assets.js` | Generated list of files to save for offline use |
 | `sw.js` | Service worker that keeps everything on the device |
 | `img/` | Picture files (Noto Emoji, Apache 2.0) |
 
-When you change files, bump `CACHE` in both `sw.js` and `app.js` (for example `tf-v6`). Devices download the new version in the background and switch to it the next time they show the home screen.
+When you change files, bump `CACHE` in both `sw.js` and `app.js` (for example `tf-v7`). Devices download the new version in the background and switch to it the next time they show the home screen.
 
 ## Credits
 Made by [Jona](https://jonafrank13.github.io/), 2026.

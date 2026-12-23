@@ -7,18 +7,10 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const item = (set, name) => T.BY[set + ':' + name] || {set, name};
 
 T.addWords({
-  hi: {'What comes next?': 'आगे क्या आएगा?', 'What is missing?': 'क्या ग़ायब है?', 'Put the pieces in the picture!': 'टुकड़ों को तस्वीर में लगाओ!',
-    'Help the {x} get to the {y}!': '{x} को {y} तक पहुँचाओ!', 'Fill the box with all the blocks!': 'सारे ब्लॉक डिब्बे में भरो!',
-    'How many?': 'कितने हैं?', 'Which side has more?': 'किस तरफ़ ज़्यादा है?', '{a} plus {b} equals?': '{a} जमा {b} कितने?',
-    '{a} minus {b} equals?': '{a} घटा {b} कितने?', 'What number is missing?': 'कौन सी संख्या ग़ायब है?', 'Which is bigger?': 'कौन सा बड़ा है?',
-    'This side!': 'यह तरफ़!', 'Level': 'स्तर'},
-  ta: {'What comes next?': 'அடுத்து என்ன வரும்?', 'What is missing?': 'எது விடுபட்டுள்ளது?', 'Put the pieces in the picture!': 'துண்டுகளைப் படத்தில் பொருத்து!',
-    'Help the {x} get to the {y}!': '{x} {y} இடம் போக உதவு!', 'Fill the box with all the blocks!': 'எல்லா கட்டைகளையும் பெட்டியில் நிரப்பு!',
-    'How many?': 'எத்தனை?', 'Which side has more?': 'எந்தப் பக்கம் அதிகம்?', '{a} plus {b} equals?': '{a} கூட்டல் {b} எவ்வளவு?',
-    '{a} minus {b} equals?': '{a} கழித்தல் {b} எவ்வளவு?', 'What number is missing?': 'எந்த எண் விடுபட்டுள்ளது?', 'Which is bigger?': 'எது பெரியது?',
-    'This side!': 'இந்தப் பக்கம்!', 'Level': 'நிலை'}
+  hi: {"What comes next?": "Aage kya aayega?", "What is missing?": "Kya missing hai?", "Put the pieces in the picture!": "Pieces ko picture mein lagao!", "Help the {x} get to the {y}!": "{X} ko {y} tak le jao!", "Fill the box with all the blocks!": "Saare blocks box mein bharo!", "How many?": "Kitne hain?", "Which side has more?": "Kis side zyada hain?", "{a} plus {b} equals?": "{a} plus {b} kitna hua?", "{a} minus {b} equals?": "{a} minus {b} kitna hua?", "What number is missing?": "Kaun sa number missing hai?", "Which is bigger?": "Kaun sa bada hai?", "This side!": "Is side!", "Level": "Level"},
+  ta: {"What comes next?": "Adutha edhu varum?", "What is missing?": "Edhu missing?", "Put the pieces in the picture!": "Pieces-a picture-la vei!", "Help the {x} get to the {y}!": "{X} {y} kitta poga help pannu!", "Fill the box with all the blocks!": "Ella blocks-aiyum box-la podu!", "How many?": "Ethana irukku?", "Which side has more?": "Endha side-la adhigam irukku?", "{a} plus {b} equals?": "{a} plus {b} evlo?", "{a} minus {b} equals?": "{a} minus {b} evlo?", "What number is missing?": "Endha number missing?", "Which is bigger?": "Edhu periyadhu?", "This side!": "Indha side!", "Level": "Level"}
 });
-T.addNames({hi: {extra: {Bone: 'हड्डी'}}, ta: {extra: {Bone: 'எலும்பு'}}});
+T.addNames({hi: {"extra": {"Bone": "Haddi"}}, ta: {"extra": {"Bone": "Elumbu"}}});
 
 // Each brain game gets a screen with a level picker and a question line; the game draws into .bA.
 function screen(key, id, title, start) {

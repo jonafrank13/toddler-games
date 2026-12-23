@@ -4,7 +4,7 @@
 {
 const D = window.TF_DATA, LANG = window.TF_LANG || {names: {}, words: {}};
 const SHELL = self.TF_SHELL || [], ASSETS = self.TF_ASSETS || [], ABYTES = self.TF_ASSET_BYTES || 0;
-const CACHE = 'tf-v5';                      // keep in step with sw.js
+const CACHE = 'tf-v6';                      // keep in step with sw.js
 const KEY = 'tinyflyers.v1', SEENKEY = 'tinyflyers.seen.v1';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,7 +57,8 @@ const art = it => it.kind === 'colour' ? solid(BLOB, it.p) : it.kind === 'shape'
 const plural = it => it.kind === 'emoji' && /s$/.test(it.name) && !['Bus', 'Glasses', 'Maracas'].includes(it.name) && it.set !== 'sea';
 
 /* ---------- saved state ---------- */
-const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voices: {}, rate: .85, cs: 'title', nc: 'auto', mp: 'auto', cmax: 5, lang: 'en', lv: {}};
+const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voices: {}, rate: .85, cs: 'title', nc: 'auto', mp: 'auto', cmax: 5, lang: 'en', lv: {}, vol: .6, loud: false, zoom: false};
+let leaving = false, touched = false, traps = 0;   // see "staying in the app" below
 const st = {stars: 0};
 let view = 'home', bgI = Math.floor(Math.random() * 8), busy = false, round = 0;
 let SEEN = load(SEENKEY) || {};
@@ -81,21 +82,31 @@ const setLevel = (g, n) => { S.lv = S.lv || {}; S.lv[g] = n; save(); };
 const WORDS = {hi: {...(LANG.words.hi || {})}, ta: {...(LANG.words.ta || {})}};
 const NAMES = LANG.names || {};
 for (const lg of ['hi', 'ta']) for (const t of ['{X}!', '{X}', '{x}', '{n}', '{n}!']) WORDS[lg][t] = t;
-const LNAME = {en: 'English', hi: 'हिन्दी (Hindi)', ta: 'தமிழ் (Tamil)'};
+const LNAME = {en: 'English', hi: 'Hinglish', ta: 'Tanglish'};
 function addWords(d) { for (const lg in d) Object.assign(WORDS[lg] = WORDS[lg] || {}, d[lg]); }
 function addNames(d) { for (const lg in d) for (const set in d[lg]) { NAMES[lg] = NAMES[lg] || {}; NAMES[lg][set] = Object.assign(NAMES[lg][set] || {}, d[lg][set]); } }
-const voicesFor = lg => synth ? synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').split('-')[0] === lg) : [];
+const vlang = v => (v.lang || '').toLowerCase().replace('_', '-');
+const isEN = v => vlang(v).split('-')[0] === 'en', isIN = v => vlang(v) === 'en-in';
+// Hinglish and Tanglish are written in English letters, so an Indian English voice reads them best; a Hindi or Tamil voice comes next.
+const voicesFor = lg => !synth ? [] : synth.getVoices().filter(lg === 'en' ? isEN : v => isIN(v) || vlang(v).split('-')[0] === lg);
 function bestVoice(lg) {
-  const vs = voicesFor(lg); if (!vs.length) return null;
-  const want = (S.voices || {})[lg]; if (want) { const v = vs.find(v => v.voiceURI === want); if (v) return v; }
-  const pref = lg === 'en' ? (navigator.language || 'en').toLowerCase() : lg + '-in';
-  const same = v => v.lang.toLowerCase().replace('_', '-') === pref;
-  // On-device voices first: they keep working in aeroplane mode.
-  return vs.find(v => v.localService && same(v)) || vs.find(v => v.localService) || vs.find(same) || vs[0];
+  if (!synth) return null;
+  const all = synth.getVoices(), want = (S.voices || {})[lg];
+  if (want) { const v = all.find(v => v.voiceURI === want); if (v) return v; }
+  if (lg === 'en') {
+    const vs = all.filter(isEN); if (!vs.length) return null;
+    const pref = (navigator.language || 'en').toLowerCase(), same = v => vlang(v) === pref;
+    // On-device voices first: they keep working in aeroplane mode.
+    return vs.find(v => v.localService && same(v)) || vs.find(v => v.localService) || vs.find(same) || vs[0];
+  }
+  const ind = voicesFor(lg), local = ind.filter(v => v.localService);
+  const pick = list => list.find(isIN) || list[0];
+  // Offline, a voice that needs the internet stays silent, so an ordinary on-device English voice is better than none.
+  return pick(local) || (navigator.onLine !== false && pick(ind)) || bestVoice('en') || pick(ind) || null;
 }
-const talkLang = () => (S.lang !== 'en' && bestVoice(S.lang)) ? S.lang : 'en';
+const talkLang = () => S.lang;
 function nameIn(it, lg, lower) {
-  if (lg !== 'en') { const n = NAMES[lg] && NAMES[lg][it.set] && NAMES[lg][it.set][it.name]; if (n) return n; }
+  if (lg !== 'en') { const n = NAMES[lg] && NAMES[lg][it.set] && NAMES[lg][it.set][it.name]; if (n) return lower ? lc(n) : n; }
   return lower ? lc(it.name) : it.name;
 }
 // A spoken part is a line ('What is this?'), a line with blanks (['You found the {x}!', {x: item}]),
@@ -104,7 +115,7 @@ function Lx(part, lg) {
   if (part == null || part === '') return '';
   if (typeof part === 'object' && !Array.isArray(part)) {
     const f = part.fun && part.fun.say; if (!f) return '';
-    return lg === 'en' ? f : ((WORDS[lg] || {})[f] || '');          // untranslated fun lines are skipped
+    return lg === 'en' ? f : ((WORDS[lg] || {})[f] || f);          // mixed languages keep the English line when there is no mixed one
   }
   let tpl = part, v = {};
   if (Array.isArray(part)) [tpl, v = {}] = part;
@@ -119,19 +130,23 @@ function say(parts, o = {}) {
     synth.cancel();
     const lg = talkLang(); let last = null;
     for (const part of parts) {
-      let t = Lx(part, lg), use = lg;
-      if (t == null) { t = Lx(part, 'en'); use = 'en'; }
+      let t = Lx(part, lg);
+      if (t == null) t = Lx(part, 'en');
       if (!t) continue;
-      const u = new SpeechSynthesisUtterance(t), v = bestVoice(use);
-      u.rate = S.rate * (o.rate || 1); u.pitch = o.pitch ?? 1.15;
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = use === 'en' ? 'en' : use + '-IN';
+      const u = new SpeechSynthesisUtterance(t), v = bestVoice(lg);
+      u.rate = S.rate * (o.rate || 1); u.pitch = o.pitch ?? 1.15; u.volume = vol();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lg === 'en' ? 'en' : 'en-IN';
       synth.speak(u); last = u;
     }
     if (!last) return Promise.resolve();
     return new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; last.onend = fin; last.onerror = fin; setTimeout(fin, 12000); });
   } catch (e) { return Promise.resolve(); }
 }
-let ac;
+let ac, master;
+// Volume: everything goes through one level, capped at 70% unless a grown-up unlocks more in settings.
+const SAFE = .7;
+const vol = () => Math.max(0, Math.min(S.loud ? 1 : SAFE, S.vol ?? .6));
+function out() { if (!master) { master = ac.createGain(); master.connect(ac.destination); } master.gain.value = vol(); return master; }
 function tone(freqs, dur = .22, vol = .1) {
   if (S.mute || !S.sfx) return;
   try {
@@ -144,7 +159,7 @@ function tone(freqs, dur = .22, vol = .1) {
       g.gain.setValueAtTime(.0001, s);
       g.gain.exponentialRampToValueAtTime(vol, s + .02);
       g.gain.exponentialRampToValueAtTime(.0001, s + dur);
-      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + dur + .05);
+      o.connect(g); g.connect(out()); o.start(s); o.stop(s + dur + .05);
     });
   } catch (e) {}
 }
@@ -152,7 +167,7 @@ function unlock() { try { ac = ac || new (window.AudioContext || window.webkitAu
 
 /* ---------- shared bits ---------- */
 const fx = $('fx');
-const LIGHT = ['#ffd23f','#5ec8f2','#ff9f45','#ff8fb8','#b69cff','#7fe0b0','#ff7a6b','#86b6ff'];
+const LIGHT = ['#ffc800','#1ab4ff','#ff8a1f','#ff5fa2','#9b6bff','#2ee59d','#ff5a4e','#4f8bff'];
 const DARK  = ['#4a3a08','#0d3b57','#5a2a0a','#5c1d3c','#33246b','#0e4a36','#5c1e1a','#1b2f66'];
 const CONF  = ['#ff4d6d','#ffb400','#3a86ff','#2ec27e','#9b5de5','#ff7f11'];
 function paint() { const g = $('game'); g.style.setProperty('--c', LIGHT[bgI % LIGHT.length]); g.style.setProperty('--d', DARK[bgI % DARK.length]); }
@@ -247,7 +262,7 @@ const curC = () => BY[C.hist[C.pos]];
 const caseOf = n => S.cs === 'upper' ? n.toUpperCase() : S.cs === 'lower' ? n.toLowerCase() : n;
 const LATIN = /^[\x20-\x7e\u00c0-\u024f]+$/;
 function wordHTML(it) {
-  const native = S.lang !== 'en' ? nameIn(it, S.lang) : null, name = native && native !== it.name ? native : caseOf(it.name);
+  const native = S.lang !== 'en' ? nameIn(it, S.lang) : null, name = caseOf(native && native !== it.name ? native : it.name);
   let w, n = [...name].length, k = S.cs === 'upper' ? .72 : .6;
   if (LATIN.test(name)) { let i = 0; w = name.split(' ').map(wd => `<span class="wd">${[...wd].map(ch => `<b style="--i:${i++}">${esc(ch)}</b>`).join('')}</span>`).join(''); }
   else { w = `<span class="wd"><b style="--i:0" class="whole">${esc(name)}</b></span>`; n = Math.max(3, n * .8); k = .62; }
@@ -496,7 +511,7 @@ function show(v, speak) {
   if (synth) synth.cancel();
   $('home').hidden = v !== 'home';
   $('game').hidden = v === 'home';
-  if (v === 'home') { if (updated) { location.reload(); return; } offlineCheck(); return; }
+  if (v === 'home') { if (updated) { leaving = true; location.reload(); return; } offlineCheck(); return; }
   const g = GAMES[v];
   $('gTitle').textContent = g.t;
   for (const k in GAMES) { const m = $(GAMES[k].m); if (m) m.hidden = k !== v; }
@@ -513,14 +528,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-go]'); if (!t) return;
   unlock();
   const v = t.dataset.go;
-  if (location.hash !== '#' + v) history.pushState({tf: 1}, '', '#' + v);
+  if (location.hash !== '#' + v) history.replaceState(history.state, '', '#' + v);   // the address shows the game; the back button is handled below
   show(v, true);
 });
-addEventListener('popstate', () => show(location.hash.slice(1), false));
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== view && !(view === 'home' && !location.hash)) show(location.hash.slice(1), false); });
 $('homeB').addEventListener('click', () => {
-  if (history.state && history.state.tf) { history.back(); return; }
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   show('home');
 });
 $('nextB').addEventListener('click', () => {
@@ -568,15 +581,22 @@ const setIcon = s => s.kind === 'colour' ? solid(BLOB, '#e53935') : s.kind === '
 const radio = (name, val) => { const r = document.querySelector(`input[name=${name}][value="${val}"]`); if (r) r.checked = true; };
 function voiceState(lg) {
   if (!synth) return {cls: 'no', text: 'This browser can’t speak.'};
-  const vs = voicesFor(lg);
-  if (!vs.length) return {cls: 'no', text: lg === 'en' ? 'No English voice found.' : 'Not on this device yet. The words show in this language and the voice speaks English. To add it, see the tip below.'};
-  if (vs.some(v => v.localService)) return {cls: 'ok', text: 'Works offline on this device ✓'};
-  return {cls: 'net', text: 'Online only on this device: it needs internet. Install an offline voice to use it on a plane (tip below).'};
+  const vs = voicesFor(lg), nm = v => v.name.replace(/\s*\(.*\)$/, '');
+  if (lg === 'en') {
+    if (!vs.length) return {cls: 'no', text: 'No English voice found.'};
+    if (vs.some(v => v.localService)) return {cls: 'ok', text: 'Works offline on this device ✓'};
+    return {cls: 'net', text: 'Online only on this device: it needs internet. Install an offline voice to use it on a plane (tip below).'};
+  }
+  const off = vs.filter(v => v.localService);
+  if (off.length) return {cls: 'ok', text: `Works offline ✓ Indian voice: ${nm(off.find(isIN) || off[0])}`};
+  if (vs.length) return {cls: 'net', text: `Indian voice (${nm(vs.find(isIN) || vs[0])}) needs internet. With no internet, an ordinary English voice reads it (tip below).`};
+  return {cls: 'no', text: 'No Indian voice on this device, so an ordinary English voice reads it. Add an “English (India)” voice for a natural accent (tip below).'};
 }
 function drawSettings() {
   $('sets').innerHTML = D.sets.map(s => `<label class="chip"><input type="checkbox" value="${s.id}" ${S.sets.includes(s.id) ? 'checked' : ''}><span class="cb"><span class="ci">${setIcon(s)}</span>${esc(s.name)} <small>${s.items.length}</small></span></label>`).join('');
   for (const svg of $('sets').querySelectorAll('.ci svg')) svg.style.width = '24px';
   $('askT').checked = S.ask; $('sfxT').checked = S.sfx;
+  drawVol(); $('zoomT').checked = !!S.zoom;
   radio('rate', S.rate < .75 ? '0.65' : '0.85'); radio('cs', S.cs); radio('nc', S.nc); radio('mp', S.mp); radio('cmax', S.cmax); radio('lang', S.lang);
   for (const lg of ['en', 'hi', 'ta']) { const v = voiceState(lg), el = $('vs_' + lg); if (el) { el.textContent = v.text; el.className = 'vs ' + v.cls; } }
   loadVoices();
@@ -584,7 +604,7 @@ function drawSettings() {
 }
 function loadVoices() {
   if (!synth) { $('voiceRow').hidden = $('rateRow').hidden = true; $('voiceNote').textContent = 'This browser can’t speak out loud, so the words show without sound.'; return; }
-  const lg = S.lang, vs = voicesFor(lg);
+  const lg = S.lang, vs = lg === 'en' ? voicesFor(lg) : [...voicesFor(lg), ...voicesFor('en').filter(v => !isIN(v))];
   $('voiceS').innerHTML = '<option value="">Automatic (offline voices first)</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})${v.localService ? '' : ' · needs internet'}</option>`).join('');
   $('voiceS').value = (S.voices || {})[lg] || '';
   if ($('voiceS').value !== ((S.voices || {})[lg] || '')) $('voiceS').value = '';
@@ -619,9 +639,66 @@ for (const r of document.querySelectorAll('input[name=cmax]')) r.addEventListene
 for (const r of document.querySelectorAll('input[name=lang]')) r.addEventListener('change', e => { S.lang = e.target.value; save(); loadVoices(); say(['Hello! Let’s play.']); });
 $('testB').addEventListener('click', () => { if (S.mute) toast('Sound is off: tap the speaker in a game'); else say(['Hello! Let’s play.']); });
 $('freshB').addEventListener('click', () => { SEEN = {}; store(SEENKEY, SEEN); C.hist = []; C.pos = -1; toast('Every picture will show again'); });
+function drawVol() {
+  const r = $('volR'); r.max = S.loud ? 100 : 70; r.value = Math.round(vol() * 100); $('volN').textContent = r.value + '%';
+  $('loudB').textContent = S.loud ? 'Go back to the 70% limit' : 'Allow louder than 70% (grown-ups)';
+  $('volNote').textContent = S.loud ? 'Louder sound is unlocked on this device.' : 'Capped at 70% to protect little ears.';
+  $('loudBox').hidden = true;
+}
+let loudQ = 0;
+$('volR').addEventListener('input', e => { S.vol = Math.min(+e.target.value, S.loud ? 100 : 70) / 100; $('volN').textContent = Math.round(vol() * 100) + '%'; if (master) master.gain.value = vol(); });
+$('volR').addEventListener('change', () => { save(); tone([660, 880]); say(['Hello! Let’s play.']); });
+$('loudB').addEventListener('click', () => {
+  if (S.loud) { S.loud = false; S.vol = Math.min(S.vol, SAFE); save(); drawVol(); if (master) master.gain.value = vol(); toast('Back to 70% at most'); return; }
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); loudQ = a * b;
+  $('loudQ').textContent = `Grown-ups: what is ${a} × ${b}?`; $('loudA').value = ''; $('loudBox').hidden = false; $('loudA').focus();
+});
+function tryLoud() {
+  if (+$('loudA').value.trim() === loudQ) { S.loud = true; save(); drawVol(); toast('Louder sound unlocked'); }
+  else { $('loudA').value = ''; toast('Not quite. This one is for grown-ups.'); }
+}
+$('loudOk').addEventListener('click', tryLoud);
+$('loudA').addEventListener('keydown', e => { if (e.key === 'Enter') tryLoud(); });
+$('zoomT').addEventListener('change', e => { S.zoom = e.target.checked; zoomMode(); save(); });
 $('closeB').addEventListener('click', closeSet);
 $('doneB').addEventListener('click', closeSet);
 $('set').addEventListener('click', e => { if (e.target === $('set')) closeSet(); });
+
+/* ---------- staying in the app: the back button and leaving ---------- */
+// Each tap keeps a few spare history entries, so the back button or a back swipe lands here instead of leaving.
+// Browsers only honour entries added during a tap, which is why they are topped up on taps and never in popstate.
+function arm() { touched = true; if (leaving) return; try { while (traps < 3) { history.pushState({tf: traps + 1}, ''); traps++; } } catch (e) {} }
+document.addEventListener('pointerdown', arm, true);
+document.addEventListener('keydown', arm, true);
+addEventListener('popstate', () => {
+  if (leaving) return;
+  traps = Math.max(0, traps - 1);
+  if (!$('set').hidden) { closeSet(); return; }
+  if (!$('leave').hidden) return;
+  if (view !== 'home') { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); show('home'); return; }
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  $('leave').hidden = false; say(['Leaving already?']);
+});
+$('stayB').addEventListener('click', () => { $('leave').hidden = true; });
+holdButton($('leaveB'), () => {
+  leaving = true; $('leave').hidden = true; const n = traps + 1; traps = 0;
+  history.go(-n);
+  setTimeout(() => { if (document.visibilityState === 'visible') { leaving = false; toast('You can close the app now'); } }, 900);
+}, 'Grown-ups: press and hold to leave');
+// Closing the tab, reloading or typing a new address: the browser asks first (not every browser shows this).
+addEventListener('beforeunload', e => { if (leaving || !touched) return; e.preventDefault(); e.returnValue = ''; });
+
+/* ---------- no accidental zooming ---------- */
+const VP = document.querySelector('meta[name=viewport]');
+function zoomMode() {
+  VP.setAttribute('content', 'width=device-width,initial-scale=1,viewport-fit=cover' + (S.zoom ? '' : ',maximum-scale=1,user-scalable=no'));
+  document.documentElement.classList.toggle('nozoom', !S.zoom);
+}
+const noZoom = e => { if (!S.zoom && e.cancelable) e.preventDefault(); };
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, noZoom, {passive: false});
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) noZoom(e); }, {passive: false});
+document.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) noZoom(e); }, {passive: false});
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) noZoom(e); });
 
 /* ---------- offline + install ---------- */
 const swOK = 'serviceWorker' in navigator && 'caches' in window && /^https?:$/.test(location.protocol);
@@ -630,10 +707,10 @@ const mb = b => (b / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
 function voiceTip() {
   const t = $('voiceTip'); if (!t) return;
   if (!synth) { t.textContent = 'This browser can’t talk, but the pictures and words still work.'; return; }
-  const lg = S.lang, vs = voicesFor(lg), name = LNAME[lg].split(' ')[0];
+  const lg = S.lang, vs = voicesFor(lg), name = LNAME[lg];
   t.textContent = vs.some(v => v.localService) ? `Voice (${name}): uses this device’s own voice, so it talks offline too.` :
     vs.length ? `Voice (${name}): online only on this device. The words still show offline.` :
-    lg !== 'en' ? `Voice: no ${name} voice on this device yet, so it speaks English. See grown-up settings.` : '';
+    lg !== 'en' ? `Voice (${name}): no Indian voice on this device, so an English voice reads it. See grown-up settings.` : '';
 }
 async function offlineCheck() {
   voiceTip();
@@ -683,7 +760,7 @@ let updated = false;
 if (swOK) {
   // When a new version has been saved, reload on the home screen (never in the middle of a game).
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || updated) return; updated = true; if (view === 'home') location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || updated) return; updated = true; if (view === 'home') { leaving = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js').then(() => offlineCheck()).catch(() => { $('offBox').dataset.off = '1'; $('offBox').hidden = true; });
 }
 
@@ -699,7 +776,9 @@ function start(data) {
   if (!S.sets.length) S.sets = D.sets.map(s => s.id);
   if (![3, 5, 10].includes(+S.cmax)) S.cmax = 5;
   if (!LNAME[S.lang]) S.lang = 'en';
-  drawMute();
+  if (S.vol == null || isNaN(S.vol)) S.vol = .6;
+  if (!S.loud) S.vol = Math.min(S.vol, SAFE);
+  zoomMode(); drawMute();
   show(location.hash.slice(1), false);
   window.claude?.hot?.snapshot?.(() => ({S, stars: st.stars}));
 }
@@ -707,7 +786,7 @@ function start(data) {
 window.TF = {
   $, esc, shuffle, wait, lc, art, imgTag, code, say, tone, addStar, cheer, banner, burst, confetti, replay, toast, paint, fit, RM, S, ITEMS, BY, SETS,
   L, nameIn, addWords, addNames, pickNext, drawFrom, pool, LEVELS, level, setLevel, holdButton, save, fun, unlock,
-  round: () => round, view: () => view, lang: () => S.lang, talkLang,
+  round: () => round, view: () => view, lang: () => S.lang, talkLang, vol,
   addGame: (key, g) => { GAMES[key] = g; },
   observe: el => roG.observe(el),
   boot: () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
