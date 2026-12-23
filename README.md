@@ -64,7 +64,7 @@ Without an Indian voice, an ordinary English voice reads the mixed text, which s
 - **No accidental zoom:** pinch, double-tap and pull-to-refresh are switched off. A grown-up can turn pinch zoom back on in settings.
 
 It runs in any modern browser on phones, iPads and computers and can be installed as an app (PWA).
-Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 1.5 MB.
+Before a trip, open it once while online and press **Download for offline** on the home screen. Everything (all pictures and drawings) is stored on the device, about 1.4 MB.
 
 ## Grown-up settings
 Press and hold the slider button (top right) for picture sets, voice language, voice, speed, volume, letter style, number of choices, reminders, pinch zoom, and "Show everything again from the start".
