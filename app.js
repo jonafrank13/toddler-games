@@ -4,7 +4,7 @@
 {
 const D = window.TF_DATA, LANG = window.TF_LANG || {names: {}, words: {}};
 const SHELL = self.TF_SHELL || [], ASSETS = self.TF_ASSETS || [], ABYTES = self.TF_ASSET_BYTES || 0;
-const CACHE = 'tf-v6';                      // keep in step with sw.js
+const CACHE = 'tf-v7';                      // keep in step with sw.js
 const KEY = 'tinyflyers.v1', SEENKEY = 'tinyflyers.seen.v1';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,7 +57,7 @@ const art = it => it.kind === 'colour' ? solid(BLOB, it.p) : it.kind === 'shape'
 const plural = it => it.kind === 'emoji' && /s$/.test(it.name) && !['Bus', 'Glasses', 'Maracas'].includes(it.name) && it.set !== 'sea';
 
 /* ---------- saved state ---------- */
-const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voices: {}, rate: .85, cs: 'title', nc: 'auto', mp: 'auto', cmax: 5, lang: 'en', lv: {}, vol: .6, loud: false, zoom: false};
+const S = {sets: D.sets.map(s => s.id), ask: true, sfx: true, mute: false, voices: {}, rate: .85, cs: 'title', nc: 'auto', mp: 'auto', cmax: 5, lang: 'en', lv: {}, vol: .6, loud: false, zoom: false, sbreak: 3};
 let leaving = false, touched = false, traps = 0;   // see "staying in the app" below
 const st = {stars: 0};
 let view = 'home', bgI = Math.floor(Math.random() * 8), busy = false, round = 0;
@@ -597,7 +597,7 @@ function drawSettings() {
   for (const svg of $('sets').querySelectorAll('.ci svg')) svg.style.width = '24px';
   $('askT').checked = S.ask; $('sfxT').checked = S.sfx;
   drawVol(); $('zoomT').checked = !!S.zoom;
-  radio('rate', S.rate < .75 ? '0.65' : '0.85'); radio('cs', S.cs); radio('nc', S.nc); radio('mp', S.mp); radio('cmax', S.cmax); radio('lang', S.lang);
+  radio('rate', S.rate < .75 ? '0.65' : '0.85'); radio('cs', S.cs); radio('nc', S.nc); radio('mp', S.mp); radio('cmax', S.cmax); radio('lang', S.lang); radio('sbreak', S.sbreak ?? 3);
   for (const lg of ['en', 'hi', 'ta']) { const v = voiceState(lg), el = $('vs_' + lg); if (el) { el.textContent = v.text; el.className = 'vs ' + v.cls; } }
   loadVoices();
   if (window.TF_SETTINGS_HOOK) window.TF_SETTINGS_HOOK();
@@ -636,6 +636,7 @@ for (const r of document.querySelectorAll('input[name=cs]')) r.addEventListener(
 for (const r of document.querySelectorAll('input[name=nc]')) r.addEventListener('change', e => { S.nc = e.target.value; });
 for (const r of document.querySelectorAll('input[name=mp]')) r.addEventListener('change', e => { S.mp = e.target.value; });
 for (const r of document.querySelectorAll('input[name=cmax]')) r.addEventListener('change', e => { S.cmax = +e.target.value; });
+for (const r of document.querySelectorAll('input[name=sbreak]')) r.addEventListener('change', e => { S.sbreak = +e.target.value; save(); });
 for (const r of document.querySelectorAll('input[name=lang]')) r.addEventListener('change', e => { S.lang = e.target.value; save(); loadVoices(); say(['Hello! Let’s play.']); });
 $('testB').addEventListener('click', () => { if (S.mute) toast('Sound is off: tap the speaker in a game'); else say(['Hello! Let’s play.']); });
 $('freshB').addEventListener('click', () => { SEEN = {}; store(SEENKEY, SEEN); C.hist = []; C.pos = -1; toast('Every picture will show again'); });

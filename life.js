@@ -374,5 +374,5 @@ const remFields = {remOn: 'on', remBed: 'bed', remB: 'b', remL: 'l', remD: 'd', 
 window.TF_SETTINGS_HOOK = () => { for (const [id, k] of Object.entries(remFields)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!S.rem[k]; else el.value = S.rem[k]; } };
 for (const [id, k] of Object.entries(remFields)) $(id).addEventListener('change', e => { S.rem[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; T.S.rem = S.rem; T.save(); });
 
-setTimeout(checkRemind, 2500);   // hole.js, the last game file, starts the app
+setTimeout(checkRemind, 2500);   // boot.js starts the app
 }

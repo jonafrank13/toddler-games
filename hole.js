@@ -1,7 +1,7 @@
 /* Tiny Flyers: Hungry hole, a gentle take on Hole.io for toddlers.
    Drag the hole around a little world. It swallows anything smaller than itself and grows with every bite,
    so small things come first, then bigger ones, until everything is eaten. No timer, no losing.
-   Uses window.TF from app.js. This is the last game file, so it starts the app at the end. */
+   Uses window.TF from app.js. */
 {
 const T = window.TF, $ = T.$;
 const byEmoji = {}; for (const i of T.ITEMS) if (!byEmoji[i.p]) byEmoji[i.p] = i;
@@ -234,5 +234,4 @@ field.addEventListener('contextmenu', e => e.preventDefault());
 T.holeState = () => H;   // read by the automated tests
 T.addGame('hole', {t: 'Hungry hole', m: 'holeM', start: newHole, stop: () => { H.run++; }, hear: () => T.say(['Drag the hole. Eat the small things first!'])});
 
-T.boot();
 }
